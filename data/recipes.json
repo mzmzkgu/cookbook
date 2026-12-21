@@ -1,6 +1,28 @@
 {
  "version": 1,
- "recipes": [],
+ "recipes": [
+  {
+   "title": "LA갈비",
+   "date": "2026-12-21",
+   "ingredients": "LA갈비 5KG\n설탕 3스푼\n올리고당 2스푼\n간장 10스푼",
+   "steps": "소스 만들고\n열심히 잘 구우면 됨\n(태우지 않게 자주 뒤집어야)",
+   "prep": "120분",
+   "cook": "25분",
+   "serves": "4인분",
+   "difficulty": "medium",
+   "style": "한식",
+   "favoriteOf": "강욱",
+   "memo": "생일 메뉴",
+   "favorite": false,
+   "logs": [],
+   "id": "mxxeidexkhai",
+   "photos": [
+    "data/photos/mxxeidexkhai-mxxel7saa566.jpg"
+   ],
+   "updatedAt": 1797865317643,
+   "createdAt": 1797865318127
+  }
+ ],
  "styles": [
   "한식",
   "일식",
