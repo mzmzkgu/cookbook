@@ -387,10 +387,65 @@ async function loadAll() {
 
 /* ───────── routing ───────── */
 const go = h => { if (location.hash === h) render(); else location.hash = h; };
-window.addEventListener('hashchange', () => { if (curView === 'list') S.listY = window.scrollY; render(true); });
+window.addEventListener('hashchange', () => { if (curView === 'list') S.listY = window.scrollY; captureJoin(); render(true); });
+
+/* ───────── 가족 초대 링크 (#/join/<base64url>) ───────── */
+let PENDING = null;
+function captureJoin() {
+  const m = location.hash.match(/^#\/join\/(.+)$/);
+  if (!m) return;
+  try {
+    const j = JSON.parse(b64ToUtf8(m[1].replace(/-/g, '+').replace(/_/g, '/')));
+    PENDING = (j && j.o && j.r && j.t) ? { owner: j.o, repo: j.r, branch: j.b || '', dir: j.d || '', token: j.t } : null;
+    if (!PENDING) toast('초대 링크가 올바르지 않아요', true);
+  } catch (e) { PENDING = null; toast('초대 링크가 올바르지 않아요', true); }
+}
+const baseUrl = () => location.href.split('#')[0];
+function inviteLink() {
+  const o = { o: cfg.owner, r: cfg.repo, t: cfg.token };
+  if (cfg.branch) o.b = cfg.branch; if (cfg.dir) o.d = cfg.dir;
+  return baseUrl() + '#/join/' + utf8ToB64(JSON.stringify(o)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+async function copyText(t) {
+  try { await navigator.clipboard.writeText(t); return true; } catch (e) {}
+  const ta = document.createElement('textarea'); ta.value = t; ta.style.cssText = 'position:fixed;opacity:0;left:0;top:0';
+  document.body.appendChild(ta); ta.focus(); ta.select(); ta.setSelectionRange(0, t.length);
+  let ok = false; try { ok = document.execCommand('copy'); } catch (e) {} ta.remove(); return ok;
+}
+async function tryConnect(n) {
+  const r = await fetch(API + '/repos/' + enc(n.owner) + '/' + enc(n.repo), { cache: 'no-store', headers: { Accept: 'application/vnd.github+json', Authorization: 'Bearer ' + n.token } });
+  if (!r.ok) throw await apiErr(r);
+  const j = await r.json();
+  if (j.permissions && j.permissions.push === false) throw new Error('이 토큰은 읽기만 가능해요. Contents 권한을 Read and write로 바꿔주세요');
+  saveCfg(n); photoCache.clear(); S.loaded = false; S.recipes = []; S.error = null;
+}
+function viewJoin() {
+  curView = 'join';
+  if (!PENDING) { history.replaceState(null, '', baseUrl() + '#/'); render(); return; }
+  const p = PENDING, inApp = /KAKAOTALK|NAVER\(|Line\/|Instagram|FBAN|FBAV|DaumApps/i.test(navigator.userAgent);
+  app.innerHTML = `<main class="wrap"><section class="page">
+    <div class="rt">Invite!</div>
+    <p class="hint">가족 레시피북에 초대받았어요 💌</p>
+    <div class="titlebox" style="font-size:20px">${esc(p.owner)} / ${esc(p.repo)}</div>
+    ${cfg && cfg.token ? '<p class="hint" style="color:#c0392b">이미 연결된 설정이 있어요. 연결하면 이 초대로 바뀌어요.</p>' : ''}
+    ${inApp ? `<details class="how" open><summary>⚠️ 앱 안의 브라우저로 열렸어요</summary><p style="margin:6px 0 0">이대로 연결하면 홈 화면에 추가했을 때 사라질 수 있어요. 오른쪽 위/아래 메뉴(⋮ 또는 ···)에서 <b>다른 브라우저로 열기</b>(아이폰은 Safari, 안드로이드는 Chrome)를 누른 다음 연결해줘요.</p></details>` : ''}
+    <p class="msg" id="j_msg"></p>
+    <div class="actions"><button class="btn" id="j_ok">연결하기</button><button class="btn danger" id="j_no">취소</button></div>
+  </section></main>`;
+  $('#j_no').onclick = () => { PENDING = null; history.replaceState(null, '', baseUrl() + '#/'); render(); };
+  $('#j_ok').onclick = async () => {
+    busy('연결 확인 중… 🔗');
+    try {
+      await tryConnect(p); PENDING = null;
+      history.replaceState(null, '', baseUrl() + '#/');     // 주소창에서 토큰 흔적 지우기
+      toast('연결됐어요 🎉'); render(); loadAll();
+    } catch (e) { $('#j_msg').textContent = e.message; } finally { busy(false); }
+  };
+}
 function render(nav) {
   const [a, b] = location.hash.replace(/^#\/?/, '').split('/');
   if (a !== 'edit' && a !== 'new') E = null;
+  if (a === 'join') { viewJoin(); return; }
   if (!cfg || !cfg.token) { viewSettings(true); return; }
   if (a === 'settings') viewSettings(false);
   else if (a === 'new') viewEdit(null);
@@ -671,6 +726,10 @@ function viewSettings(first) {
       <li>만들어진 토큰을 위 칸에 붙여넣기 (이 기기 브라우저에만 저장돼요)</li></ol></details>
     <p class="msg" id="s_msg"></p>
     <div class="actions"><button class="btn" id="s_save">연결 테스트 &amp; 저장</button>${cfg ? '<button class="btn danger" id="s_clear">이 기기 설정 지우기</button>' : ''}</div>
+    ${cfg && cfg.token ? `<div class="lbl" style="margin-top:28px">Family invite<small>가족용 초대 링크</small></div>
+    <p class="hint">링크 하나로 가족 폰에 연결돼요. GitHub 가입도 토큰도 필요 없어요.<br>⚠️ 링크를 가진 사람은 레시피를 쓸 수 있으니 가족에게만 보내요.</p>
+    <div class="actions" style="margin-top:10px"><button class="btn ghost" id="s_invite">💌 초대 링크 만들기</button></div>
+    <div id="s_inv" hidden></div>` : ''}
   </section></main>`;
   bindTop();
   const v = id => $('#' + id).value;
@@ -680,13 +739,19 @@ function viewSettings(first) {
     if (!n.owner || !n.repo || !n.token) { msg('아이디 · 저장소 · 토큰은 꼭 필요해요'); return; }
     busy('연결 확인 중… 🔗'); msg('');
     try {
-      const r = await fetch(API + '/repos/' + enc(n.owner) + '/' + enc(n.repo), { cache: 'no-store', headers: { Accept: 'application/vnd.github+json', Authorization: 'Bearer ' + n.token } });
-      if (!r.ok) throw await apiErr(r);
-      const j = await r.json();
-      if (j.permissions && j.permissions.push === false) throw new Error('이 토큰은 읽기만 가능해요. Contents 권한을 Read and write로 바꿔주세요');
-      saveCfg(n); photoCache.clear(); S.loaded = false; S.recipes = []; S.error = null;
+      await tryConnect(n);
       toast('연결됐어요 🎉'); go('#/'); loadAll();
     } catch (e) { msg(e.message); } finally { busy(false); }
+  };
+  const inv = $('#s_invite');
+  if (inv) inv.onclick = () => {
+    const url = inviteLink(), box = $('#s_inv');
+    box.hidden = false;
+    box.innerHTML = `<input class="in" id="inv_url" readonly value="${esc(url)}" onfocus="this.select()">
+      <div class="actions" style="margin-top:10px"><button class="btn" id="inv_copy">📋 복사</button>${navigator.share ? '<button class="btn ghost" id="inv_share">📤 공유</button>' : ''}</div>`;
+    $('#inv_copy').onclick = async () => { toast((await copyText(url)) ? '복사했어요! 가족에게 붙여넣어 보내요 💌' : '링크를 길게 눌러 직접 복사해줘요', false); };
+    const sh = $('#inv_share');
+    if (sh) sh.onclick = () => { navigator.share({ title: '우리집 레시피북', text: '레시피북에 초대해요 🍳', url }).catch(() => {}); };
   };
   const cl = $('#s_clear');
   if (cl) cl.onclick = () => {
@@ -715,6 +780,7 @@ document.addEventListener('visibilitychange', () => {   // 다른 가족이 수�
 })();
 
 /* ───────── start ───────── */
+captureJoin();
 render();
 if (cfg && cfg.token) loadAll();
 })();
