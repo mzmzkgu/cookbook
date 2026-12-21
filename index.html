@@ -846,7 +846,7 @@ function viewOptions() {
     draw();
   };
   editor('styles', '#ed_styles', '예) 분식');
-  editor('targets', '#ed_targets', '예) 할머니', true);
+  editor('targets', '#ed_targets', '예) 아빠', true);
   $('#s_invite').onclick = () => {
     const url = inviteLink(), box = $('#s_inv'); box.hidden = false;
     box.innerHTML = `<div class="fld" style="margin-top:16px"><input class="in" id="inv_url" readonly value="${esc(url)}" onfocus="this.select()"></div>
