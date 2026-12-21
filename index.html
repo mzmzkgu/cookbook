@@ -20,7 +20,7 @@
   --red:#c4545c; --red2:#ebbfc1; --red3:rgba(196,84,92,.13);
   --butter:#f7e8a9; --peach:#fbd9c4; --pink:#f8d3d9; --tomato:#ee6c3b;
   --brandf:'Playfair Display',Georgia,serif;            /* 상단 Recipe Book 로고 전용 (옵션 영향 없음) */
-  --ui:'Gaegu','Nanum Pen Script',cursive; --s:1;        /* 옵션에서 바뀌는 글꼴/크기 배율 */
+  --ui:'Gaegu','Nanum Pen Script',cursive; --s:1; --r:1;   /* --s: 옵션 글꼴 크기 배율 / --r: 화면 크기(폰·태블릿)에 따른 버튼·아이콘 배율 */
   --lh:calc(34px*var(--s)); --g:calc(14px*var(--s));
   --gridbg:linear-gradient(var(--red3) 1px,transparent 1px) 0 0/var(--g) var(--g),linear-gradient(90deg,var(--red3) 1px,transparent 1px) 0 0/var(--g) var(--g),#fff;
 }
@@ -38,24 +38,33 @@ button,input,textarea{font-family:var(--ui);color:inherit}
    repeating-linear-gradient(90deg,rgba(140,175,225,.38) 0 8px,transparent 8px 16px),#fffdf8;
   padding-top:env(safe-area-inset-top)}
 .tb-in{display:flex;align-items:center;gap:8px;padding:10px 12px;max-width:1000px;margin:auto}
-.brand{background:#fffdf8;border:1.5px solid var(--red);border-radius:4px;padding:3px 12px;font:italic 500 19px var(--brandf);color:var(--red);white-space:nowrap}
+.brand{background:#fffdf8;border:1.5px solid var(--red);border-radius:4px;padding:calc(3px*var(--r)) calc(12px*var(--r));font:italic 500 calc(19px*var(--r)) var(--brandf);flex:0 0 auto;color:var(--red);white-space:nowrap}
 .grow{flex:1}
-.ib{border:0;background:#fffdf8;border-radius:50%;width:38px;height:38px;font-size:24px;line-height:1;cursor:pointer;
+.ib{border:0;background:#fffdf8;border-radius:50%;flex:0 0 auto;width:calc(38px*var(--r));height:calc(38px*var(--r));font-size:calc(24px*var(--r));line-height:1;cursor:pointer;
   display:inline-flex;align-items:center;justify-content:center;box-shadow:0 1px 4px rgba(120,90,60,.2);padding:0 0 3px}
-.optbtn{background:#fffdf8;border-radius:99px;height:38px;padding:0 16px;display:inline-flex;align-items:center;
+.optbtn{background:#fffdf8;border-radius:99px;height:calc(38px*var(--r));padding:0 calc(16px*var(--r));flex:0 0 auto;display:inline-flex;align-items:center;
   font:700 calc(17px*var(--s)) var(--ui);color:var(--red);box-shadow:0 1px 4px rgba(120,90,60,.2)}
 .ptr{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 76px);transform:translate(-50%,-60px);opacity:0;z-index:35;pointer-events:none;
   background:#fffdf8;border:1.5px solid var(--red2);border-radius:99px;padding:3px 16px;font:700 calc(15px*var(--s)) var(--ui);color:var(--red)}
 
 /* list */
-.searchrow{max-width:1000px;margin:14px auto 0;padding:0 14px}
+.tbsearch{flex:1;min-width:0;height:calc(34px*var(--r));border:1.5px solid var(--red2);background:#fffdf8;border-radius:99px;padding:0 calc(14px*var(--r));font-size:max(16px,calc(17px*var(--s)));outline:none;-webkit-appearance:none;appearance:none}
+.tbsearch:focus{border-color:var(--red)}
+.tbsearch::placeholder{font-size:calc(15px*var(--r));color:var(--ink2)}
+@media(max-width:430px){
+  .tb-in{gap:6px;padding:10px 10px}
+  .brand{font-size:calc(17px*var(--r));padding:calc(3px*var(--r)) calc(9px*var(--r))}
+  .optbtn{padding:0 calc(12px*var(--r));font-size:calc(16px*var(--s))}
+  .tbsearch{padding:0 calc(12px*var(--r))}
+}
+.searchrow{display:none}
 .searchrow input{width:100%;border:1.5px solid var(--red2);background:#fff;border-radius:99px;padding:10px 16px;font-size:max(16px,calc(18px*var(--s)));outline:none}
 .searchrow input:focus{border-color:var(--red)}
-.chips{max-width:1000px;margin:10px auto 0;padding:0 14px;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
+.chips{max-width:1200px;margin:14px auto 0;padding:0 14px;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
-.chip{flex:0 0 auto;border:1.5px solid var(--red2);background:#fff;border-radius:99px;padding:3px 14px;font:700 calc(17px*var(--s)) var(--ui);color:var(--ink2);cursor:pointer}
+.chip{flex:0 0 auto;border:1.5px solid var(--red2);background:#fff;border-radius:99px;padding:calc(3px*var(--r)) calc(14px*var(--r));font:700 calc(17px*var(--s)) var(--ui);color:var(--ink2);cursor:pointer}
 .chip.on{background:var(--red);border-color:var(--red);color:#fff}
-.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:24px 16px;padding:22px 16px 130px;max-width:1000px;margin:auto}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:24px 16px;padding:22px 16px 130px;max-width:1200px;margin:auto}
 @media(min-width:640px){.grid{grid-template-columns:repeat(3,1fr)}}
 @media(min-width:900px){.grid{grid-template-columns:repeat(4,1fr)}}
 .card{position:relative;display:block;background:#fff;padding:8px 8px 10px;border-radius:3px;
@@ -81,11 +90,14 @@ button,input,textarea{font-family:var(--ui);color:inherit}
 @keyframes sk{to{background-position:-200% 0}}
 .empty{text-align:center;padding:60px 24px;color:var(--ink2)}
 .empty p{font:700 calc(20px*var(--s))/1.4 var(--ui);margin:8px 0 16px}
-.fab{position:fixed;right:18px;bottom:calc(20px + env(safe-area-inset-bottom));width:60px;height:60px;border-radius:50%;background:var(--red);color:#fff;
-  font-size:34px;line-height:56px;text-align:center;z-index:25;box-shadow:0 6px 16px rgba(196,84,92,.45);border:3px solid #fff}
+.fab{position:fixed;right:18px;bottom:calc(20px + env(safe-area-inset-bottom));width:calc(60px*var(--r));height:calc(60px*var(--r));border-radius:50%;background:var(--red);color:#fff;
+  font-size:calc(34px*var(--r));line-height:calc(56px*var(--r));text-align:center;z-index:25;box-shadow:0 6px 16px rgba(196,84,92,.45);border:3px solid #fff}
 
 /* notebook page */
 .wrap{max-width:560px;margin:0 auto;padding:6px 0 130px}
+@media(min-width:640px){.wrap{max-width:680px}}
+@media(min-width:900px){.wrap{max-width:780px}}
+@media(min-width:1200px){.wrap{max-width:880px}}
 .page{position:relative;background:var(--card);margin:16px 12px;padding:20px 16px 26px;border-radius:6px;border:1px solid #ecdfc8;box-shadow:0 1px 0 #fff inset,0 10px 24px rgba(120,90,60,.12)}
 .page::after{content:"";position:absolute;left:0;right:0;top:0;height:6px;border-radius:6px 6px 0 0;background:repeating-linear-gradient(90deg,var(--red2) 0 10px,transparent 10px 20px);opacity:.6}
 .rt{font:700 calc(34px*var(--s))/1.1 var(--ui);color:var(--red);margin:4px 0 2px}
@@ -104,8 +116,8 @@ button,input,textarea{font-family:var(--ui);color:inherit}
 .ings{margin:0;padding:0;list-style:none;columns:2;column-gap:18px;font:calc(18px*var(--s))/calc(2*var(--g)) var(--ui)}
 .ings li{break-inside:avoid;padding-left:10px;position:relative}
 .ings li::before{content:"•";position:absolute;left:0;color:var(--red)}
-.steps{list-style:none;margin:0;padding:0;counter-reset:s;background:repeating-linear-gradient(transparent 0 calc(var(--lh) - 1px),var(--red2) calc(var(--lh) - 1px) var(--lh))}
-.steps li{counter-increment:s;position:relative;padding-left:26px;font:calc(18px*var(--s))/var(--lh) var(--ui)}
+.steps{list-style:none;margin:0;padding:0;counter-reset:s}
+.steps li{counter-increment:s;position:relative;padding-left:26px;font:calc(18px*var(--s))/calc(2*var(--g)) var(--ui)}
 .steps li::before{content:counter(s) ".";position:absolute;left:0;color:var(--red);font:500 calc(14px*var(--s)) var(--ui)}
 .metagrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:27px}
 .mbox{border:1.5px solid var(--red);border-radius:3px;padding:5px 8px 6px;background:#fff;min-height:62px}
@@ -118,7 +130,7 @@ button,input,textarea{font-family:var(--ui);color:inherit}
 .ck i{width:14px;height:14px;border:1.5px solid var(--red);display:inline-block;position:relative;background:#fff}
 .ck.on i::after{content:"✓";position:absolute;left:1px;top:-6px;color:var(--red);font:700 16px var(--ui)}
 .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:28px;justify-content:center}
-.btn{font:700 calc(18px*var(--s)) var(--ui);border:1.5px solid var(--red);background:var(--red);color:#fff;padding:7px 22px;border-radius:99px;cursor:pointer;display:inline-block;text-align:center}
+.btn{font:700 calc(18px*var(--s)) var(--ui);border:1.5px solid var(--red);background:var(--red);color:#fff;padding:calc(7px*var(--r)) calc(22px*var(--r));border-radius:99px;cursor:pointer;display:inline-block;text-align:center}
 .btn.ghost{background:#fff;color:var(--red)}
 .btn.danger{border-color:#b9a49a;color:#8a7468;background:#fff}
 .btn:active{transform:scale(.96)}
@@ -129,20 +141,21 @@ button,input,textarea{font-family:var(--ui);color:inherit}
 .fav-line u{font:700 calc(22px*var(--s)) var(--ui);color:var(--ink);text-decoration:none;border-bottom:1.5px solid var(--red);padding:0 6px;margin:0 3px}
 .photos{display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;padding:22px 8px 10px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
 .photos::-webkit-scrollbar{display:none}
-.polaroid{position:relative;flex:0 0 80%;scroll-snap-align:center;background:#fff;padding:10px 10px 30px;box-shadow:0 6px 16px rgba(120,90,60,.2);transform:rotate(-1.4deg)}
+.polaroid{position:relative;flex:0 0 min(80%,calc(460px*var(--r)));scroll-snap-align:center;background:#fff;padding:10px 10px 30px;box-shadow:0 6px 16px rgba(120,90,60,.2);transform:rotate(-1.4deg)}
 .polaroid:nth-child(even){transform:rotate(1.2deg)}
 .polaroid .ph{aspect-ratio:4/3;background:var(--peach);display:flex;align-items:center;justify-content:center}
 .polaroid .no{position:absolute;right:12px;bottom:6px;font:700 calc(15px*var(--s)) var(--ui);color:var(--ink2)}
-.polaroid.ph-empty{flex-basis:80%;margin:0 auto}
+.photos.one{justify-content:center;overflow:visible;scroll-snap-type:none}
+.photos.one .polaroid,.polaroid.ph-empty{flex:0 1 min(84%,calc(460px*var(--r)));margin:0 auto}
 .deco{position:relative}
 .sdot{position:absolute;left:6px;top:40px;width:38px;height:38px;border-radius:50%;background:var(--tomato);z-index:1;opacity:.92}
-.mgrid{display:grid;grid-template-columns:84px 1fr;margin-top:24px;border-top:1.5px solid var(--red)}
-.mgrid>div{border-bottom:1px solid var(--red2);padding:3px 4px;font:calc(18px*var(--s))/1.5 var(--ui);min-height:34px}
-.mgrid .mh{font:500 calc(12px*var(--s)) var(--ui);color:var(--red);min-height:0}
+.mgrid{display:grid;grid-template-columns:84px 1fr;margin-top:24px;border:1.5px solid var(--red);border-radius:3px;background:var(--gridbg);padding:6px 10px}
+.mgrid>div{padding:0 4px;font:calc(18px*var(--s))/calc(2*var(--g)) var(--ui)}
+.mgrid .mh{font:500 calc(13px*var(--s))/calc(2*var(--g)) var(--ui);color:var(--red)}
 .mgrid .md{color:var(--ink2);font-size:calc(16px*var(--s))}
 .tipwrap{display:flex;gap:10px;margin-top:24px;align-items:flex-start}
 .tipbadge{flex:0 0 auto;width:34px;height:34px;border:1.5px solid var(--red);border-radius:50%;color:var(--red);font:700 12px/31px var(--brandf);text-align:center;margin-top:2px}
-.tiptext{flex:1;white-space:pre-wrap;font:calc(18px*var(--s))/var(--lh) var(--ui);background:repeating-linear-gradient(transparent 0 calc(var(--lh) - 1px),var(--red2) calc(var(--lh) - 1px) var(--lh));min-height:calc(2*var(--lh))}
+.tiptext{flex:1;min-width:0;white-space:pre-wrap;word-break:break-word;font:calc(18px*var(--s))/calc(2*var(--g)) var(--ui)}
 .soft{color:var(--ink2);font:calc(17px*var(--s))/1.5 var(--ui);text-align:center;padding:8px 0}
 
 /* form: 모든 입력창 = 격자 노트 */
@@ -163,12 +176,12 @@ input[type=date].in{text-align:left}
 .dsel button.on{background:var(--red);color:#fff}
 .strip{display:flex;gap:10px;overflow-x:auto;padding:12px 8px 6px;scrollbar-width:none}
 .strip::-webkit-scrollbar{display:none}
-.pt{position:relative;flex:0 0 auto;width:92px;height:92px;background:#fff;padding:5px;box-shadow:0 3px 8px rgba(120,90,60,.2);transform:rotate(-2deg)}
+.pt{position:relative;flex:0 0 auto;width:calc(92px*var(--r));height:calc(92px*var(--r));background:#fff;padding:5px;box-shadow:0 3px 8px rgba(120,90,60,.2);transform:rotate(-2deg)}
 .pt:nth-child(even){transform:rotate(2deg)}
 .pt .ph{width:100%;height:100%;background:var(--peach)}
 .pt .x{position:absolute;right:-8px;top:-8px;width:26px;height:26px;border-radius:50%;border:0;background:var(--red);color:#fff;font-size:18px;line-height:24px;cursor:pointer;z-index:4;padding:0}
 .pt .cv{position:absolute;left:5px;bottom:5px;background:var(--red);color:#fff;font:700 12px var(--ui);padding:0 6px;border-radius:0 6px 0 0;z-index:3}
-.addph{flex:0 0 auto;width:92px;height:92px;border:2px dashed var(--red2);border-radius:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+.addph{flex:0 0 auto;width:calc(92px*var(--r));height:calc(92px*var(--r));border:2px dashed var(--red2);border-radius:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;
   color:var(--red);font:700 calc(16px*var(--s)) var(--ui);cursor:pointer;background:#fff8}
 .addph b{font-size:28px;line-height:1}
 .vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
@@ -265,8 +278,10 @@ let ui = { font: 'hand', size: 100 };
 try { const u = JSON.parse(localStorage.getItem(UI_KEY)); if (u && FONTS[u.font]) ui.font = u.font; if (u && u.size >= 70 && u.size <= 160) ui.size = u.size; } catch (e) {}
 function applyUI() {
   const f = FONTS[ui.font] || FONTS.hand, st = document.documentElement.style;
-  st.setProperty('--ui', f.stack); st.setProperty('--s', (ui.size / 100 * f.adj).toFixed(3));
+  const w = window.innerWidth, r = w >= 1200 ? 1.3 : w >= 900 ? 1.2 : w >= 640 ? 1.1 : 1;   // 폰 / 큰 폰·접이식 / 태블릿
+  st.setProperty('--ui', f.stack); st.setProperty('--r', r); st.setProperty('--s', (ui.size / 100 * f.adj * r).toFixed(3));
 }
+let rzT; window.addEventListener('resize', () => { clearTimeout(rzT); rzT = setTimeout(applyUI, 120); });
 function saveUI() { try { localStorage.setItem(UI_KEY, JSON.stringify(ui)); } catch (e) {} applyUI(); }
 applyUI();
 
@@ -421,8 +436,9 @@ function topbar(o = {}) {
   const back = o.back ? (typeof o.back === 'string' ? o.back : '#/') : '';
   return `<header class="topbar"><div class="tb-in">
     ${back ? `<a class="ib" href="${back}" aria-label="뒤로">‹</a>` : ''}
-    <a class="brand" href="#/">Recipe Book</a><span class="grow"></span>
-    ${o.noopt ? '' : '<a class="optbtn" href="#/settings">옵션</a>'}</div></header>`;
+    <a class="brand" href="#/">Recipe Book</a>
+    ${o.search ? `<input id="q" class="tbsearch" type="search" placeholder="레시피 찾기" value="${esc(S.q)}">` : '<span class="grow"></span>'}
+    ${o.noopt ? '' : '<a class="optbtn" href="#/settings">Options</a>'}</div></header>`;
 }
 function stateBlock() {
   if (S.error) return `<div class="empty"><p>${esc(S.error)}</p><button class="btn" id="retry">다시 시도</button> <a class="btn ghost" href="#/settings/github">연결 정보 확인</a></div>`;
@@ -457,9 +473,8 @@ function viewList(nav) {
   curView = 'list';
   if (!S.loaded) { app.innerHTML = topbar() + stateBlock(); bindState(); return; }
   const chips = [['all', '전체'], ['fav', '♥ 즐겨찾기'], ['easy', '쉬움'], ['medium', '보통'], ['hard', '어려움']];
-  app.innerHTML = topbar() +
-    `<div class="searchrow"><input id="q" type="search" placeholder="레시피 찾기 (이름 · 재료 · 메모)" value="${esc(S.q)}"></div>
-     <div class="chips">${chips.map(c => `<button class="chip ${S.filter === c[0] ? 'on' : ''}" data-f="${c[0]}">${c[1]}</button>`).join('')}</div>
+  app.innerHTML = topbar({ search: 1 }) +
+    `<div class="chips">${chips.map(c => `<button class="chip ${S.filter === c[0] ? 'on' : ''}" data-f="${c[0]}">${c[1]}</button>`).join('')}</div>
      <div class="grid" id="grid"></div>
      <a class="fab" href="#/new" aria-label="새 레시피">＋</a>`;
   fillGrid();
@@ -492,7 +507,7 @@ function viewDetail(id) {
       <button class="heartbtn ${r.favorite ? 'on' : ''}" id="fav" aria-label="즐겨찾기">♥</button></div>
     <div class="titlebox">${esc(r.title)}</div>
     ${ings.length ? `<div class="lbl">Ingredients<small>재료</small></div><div class="gridbox"><ul class="ings">${ings.map(i => `<li>${esc(i)}</li>`).join('')}</ul></div>` : ''}
-    ${steps.length ? `<div class="lbl">Directions<small>만드는 법</small></div><ol class="steps">${steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol>` : ''}
+    ${steps.length ? `<div class="lbl">Directions<small>만드는 법</small></div><div class="gridbox"><ol class="steps">${steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol></div>` : ''}
     <div class="metagrid">
       <div class="mbox"><div class="k">Time to prepare<br>준비 시간</div><div class="v">${esc(r.prep) || '—'}</div></div>
       <div class="mbox"><div class="k">Cooking time<br>조리 시간</div><div class="v">${esc(r.cook) || '—'}</div></div>
@@ -503,9 +518,9 @@ function viewDetail(id) {
   <section class="page">
     <div class="mem-h">Cooking Memories</div>
     ${r.favoriteOf ? `<div class="fav-line">This is <u>${esc(r.favoriteOf)}</u>'s favorite.</div>` : ''}
-    <div class="deco"><span class="sdot"></span><div class="photos">${polas}</div></div>
+    <div class="deco"><span class="sdot"></span><div class="photos ${photos.length < 2 ? 'one' : ''}">${polas}</div></div>
     ${logs.length ? `<div class="mgrid"><div class="mh">Date</div><div class="mh">Occasion &amp; Notes</div>${logs.map(l => `<div class="md">${esc((l.date || '').slice(2).replace(/-/g, '/'))}</div><div>${esc(l.text)}</div>`).join('')}</div>` : ''}
-    ${r.memo ? `<div class="tipwrap"><div class="tipbadge">TIP</div><div class="tiptext">${esc(r.memo)}</div></div>` : ''}
+    ${r.memo ? `<div class="tipwrap"><div class="tipbadge">TIP</div><div class="gridbox tiptext">${esc(r.memo)}</div></div>` : ''}
     ${!logs.length && !r.memo ? `<p class="soft" style="margin-top:20px">아직 추억이 없어요. 아래 '또 만들었어요'로 기록을 쌓아봐요.</p>` : ''}
     <div class="actions">
       <button class="btn" id="again">또 만들었어요</button>
