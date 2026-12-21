@@ -86,6 +86,11 @@ button,input,textarea{font-family:var(--ui);color:inherit}
 .thumb .emo,.polaroid .ph .emo{font:700 58px/1 var(--ui);color:rgba(196,84,92,.5)}
 .hb{position:absolute;right:calc(14px*var(--r));top:calc(14px*var(--r));z-index:3;width:calc(34px*var(--r));height:calc(34px*var(--r));border-radius:50%;background:rgba(255,253,248,.92);
   box-shadow:0 1px 4px rgba(120,90,60,.3);display:flex;align-items:center;justify-content:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.cnt{position:absolute;left:calc(14px*var(--r));top:calc(14px*var(--r));z-index:3;height:calc(26px*var(--r));min-width:calc(26px*var(--r));padding:0 calc(9px*var(--r));border-radius:99px;background:var(--red);color:#fff;
+  font:700 max(11px,calc(14px*var(--s)))/1 var(--ui);display:flex;align-items:center;justify-content:center;box-shadow:0 1px 4px rgba(120,90,60,.3)}
+.plus{display:inline-block;background:var(--red);color:#fff;border-radius:99px;padding:1px 9px;margin-left:8px;font:700 .9em var(--ui);letter-spacing:0}
+.chip.favchip{color:var(--red);border-color:var(--red);margin-right:4px}
+.chip.favchip.on{color:#fff}
 .hb svg{width:58%;height:58%;fill:transparent;stroke:var(--red);stroke-width:2;stroke-linejoin:round;transition:fill .15s}
 .hb.on svg{fill:var(--red)}
 .hb:active{transform:scale(.9)}
@@ -480,10 +485,12 @@ function matches(r) {
   return [r.title, r.ingredients, r.steps, r.memo, r.favoriteOf, r.style].concat((r.logs || []).map(l => l.text)).join(' ').toLowerCase().includes(q);
 }
 const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>';
+const madeCount = r => (r.logs || []).filter(l => l.text || l.date).length;   // '또 만들었어요' 누적 횟수
 function cardHtml(r) {
   const h = hash(r.id), cover = r.photos && r.photos[0];
   return `<a class="card" href="#/r/${esc(r.id)}">
     <div class="thumb ph" style="background:${PAS[h % PAS.length]}"><span class="emo">${esc(firstChar(r.title))}</span>${cover ? `<img data-p="${esc(cover)}" alt="">` : ''}</div>
+    ${madeCount(r) ? `<span class="cnt" title="또 만든 횟수">+${madeCount(r)}</span>` : ''}
     <span class="hb ${r.favorite ? 'on' : ''}" role="button" tabindex="0" data-id="${esc(r.id)}" aria-label="즐겨찾기">${HEART}</span>
     <div class="ctitle">${esc(r.title)}</div>
     <div class="cmeta"><span>${esc(fmtDate(r.date))}</span>${r.difficulty ? `<span class="pill ${r.difficulty}">${dlabel(r.difficulty)}</span>` : ''}</div></a>`;
@@ -500,9 +507,9 @@ function filterHtml() {
   const c = (k, v, txt, on) => `<button class="chip ${on ? 'on' : ''}" data-k="${k}" data-v="${esc(v)}">${esc(txt)}</button>`;
   const row = (label, items) => items ? `<div class="frow"><span class="fl">${label}</span><div class="cs">${items}</div></div>` : '';
   return `<div class="filters">` +
-    row('난이도', [['all', '전체'], ['easy', '쉬움'], ['medium', '보통'], ['hard', '어려움']].map(x => c('d', x[0], x[1], S.fd === x[0])).join('') + c('f', '1', '♥', S.ff)) +
+    row('난이도', [['all', '전체'], ['easy', '쉬움'], ['medium', '보통'], ['hard', '어려움']].map(x => c('d', x[0], x[1], S.fd === x[0])).join('')) +
     row('스타일', S.styles.map(t => c('s', t, t, S.fs === t)).join('')) +
-    row('타겟', S.targets.map(t => c('t', t, t, S.ft === t)).join('')) + `</div>`;
+    row('Who', c('f', '1', '♥ Favorite', S.ff).replace('class="chip', 'class="chip favchip') + S.targets.map(t => c('t', t, t, S.ft === t)).join('')) + `</div>`;
 }
 function viewList(nav) {
   curView = 'list';
@@ -562,7 +569,7 @@ function viewDetail(id) {
     </div>
   </section>
   <section class="page">
-    <div class="mem-h">Cooking Memories</div>
+    <div class="mem-h">Cooking Memories${madeCount(r) ? `<span class="plus">+${madeCount(r)}</span>` : ''}</div>
     ${r.favoriteOf ? `<div class="fav-line">This is <u>${esc(r.favoriteOf)}</u>'s favorite.</div>` : ''}
     <div class="deco"><span class="sdot"></span><div class="photos ${photos.length < 2 ? 'one' : ''}">${polas}</div></div>
     ${logs.length ? `<div class="mgrid"><div class="mh">Date</div><div class="mh">Occasion &amp; Notes</div>${logs.map(l => `<div class="md">${esc((l.date || '').slice(2).replace(/-/g, '/'))}</div><div>${esc(l.text)}</div>`).join('')}</div>` : ''}
@@ -660,7 +667,7 @@ function viewEdit(id) {
     <label class="fld"><span>Date first made <small>처음 만든 날</small></span><input class="in" type="date" data-f="date" value="${esc(d.date)}"></label>
     <div class="fld"><span>Cooking Memories <small>만들었던 날의 기록</small></span><div id="logs"></div>
       <button type="button" class="link" id="addlog">＋ 기록 추가</button></div>
-    <div class="actions"><button type="button" class="btn ${d.favorite ? '' : 'ghost'}" id="favt">${d.favorite ? '♥ 즐겨찾기 중' : '♡ 즐겨찾기'}</button></div>
+    <div class="actions"><button type="button" class="btn ${d.favorite ? '' : 'ghost'}" id="favt">${d.favorite ? '♥ Favorite' : '♡ Favorite'}</button></div>
   </section></main>
   <div class="bar"><button class="btn" id="save">저장하기</button><button class="btn ghost" id="cancel">취소</button></div>`;
   renderStrip(); renderLogs();
@@ -695,7 +702,7 @@ function viewEdit(id) {
     d.difficulty = d.difficulty === b.dataset.d ? '' : b.dataset.d; E.dirty = true;
     app.querySelectorAll('#dsel button').forEach(x => x.classList.toggle('on', x.dataset.d === d.difficulty));
   });
-  $('#favt').onclick = e => { d.favorite = !d.favorite; E.dirty = true; e.target.className = 'btn ' + (d.favorite ? '' : 'ghost'); e.target.textContent = d.favorite ? '♥ 즐겨찾기 중' : '♡ 즐겨찾기'; };
+  $('#favt').onclick = e => { d.favorite = !d.favorite; E.dirty = true; e.target.className = 'btn ' + (d.favorite ? '' : 'ghost'); e.target.textContent = d.favorite ? '♥ Favorite' : '♡ Favorite'; };
   $('#addlog').onclick = () => { d.logs.push({ date: today(), text: '' }); E.dirty = true; renderLogs(); };
   $('#logs').addEventListener('input', e => { const i = e.target.dataset.li; if (i != null) { d.logs[i][e.target.dataset.lk] = e.target.value; E.dirty = true; } });
   $('#logs').addEventListener('click', e => { const b = e.target.closest('[data-lrm]'); if (b) { d.logs.splice(+b.dataset.lrm, 1); E.dirty = true; renderLogs(); } });
@@ -787,8 +794,8 @@ function viewOptions() {
     <div class="lbl">Style<small>스타일 분류</small></div>
     <p class="hint">한식 · 일식 같은 요리 종류예요. 목록 위 '스타일' 줄에 나오고, 레시피마다 하나씩 고를 수 있어요. 마음대로 추가하고 지울 수 있어요.</p>
     <div id="ed_styles"></div>
-    <div class="lbl">Target<small>타겟 (누구의 최애 요리)</small></div>
-    <p class="hint">아빠 · 엄마처럼 먹는 사람이에요. 목록 위 '타겟' 줄에 나오고, 레시피의 "This is ___'s favorite"에서는 여기 있는 사람만 고를 수 있어요.</p>
+    <div class="lbl">Who<small>누구의 최애 요리</small></div>
+    <p class="hint">아빠 · 엄마처럼 먹는 사람이에요. 목록 위 'Who' 줄에 나오고, 레시피의 "This is ___'s favorite"에서는 여기 있는 사람만 고를 수 있어요.</p>
     <div id="ed_targets"></div>
     <div class="lbl">Family invite<small>가족용 초대 링크</small></div>
     <p class="hint">링크 하나로 가족 폰에 연결돼요. GitHub 가입도 토큰도 필요 없어요.<br>링크를 가진 사람은 레시피를 쓸 수 있으니 가족에게만 보내요.</p>
