@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#fbf6ec">
+<meta name="color-scheme" content="light">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="레시피북">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>My Recipe Book 🍳</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🍳</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Gowun+Dodum&family=Playfair+Display:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#fbf6ec; --card:#fffdf8; --ink:#4b403a; --ink2:#8f7f74;
+  --red:#c4545c; --red2:#ebbfc1; --red3:rgba(196,84,92,.13);
+  --butter:#f7e8a9; --sky:#c9daf2; --mint:#d5e8d2; --peach:#fbd9c4; --pink:#f8d3d9; --tomato:#ee6c3b;
+  --serif:'Playfair Display',Georgia,serif;
+  --hand:'Gaegu','Nanum Pen Script','Apple SD Gothic Neo',cursive;
+  --body:'Gowun Dodum','Apple SD Gothic Neo','Noto Sans KR',system-ui,sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:var(--paper);-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;color:var(--ink);font:15px/1.5 var(--body);
+  background:var(--paper) radial-gradient(#e8dbc2 1px,transparent 1.3px) 0 0/18px 18px;
+  padding-bottom:env(safe-area-inset-bottom)}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;color:inherit}
+[hidden]{display:none!important}
+
+/* ── top bar (gingham) ── */
+.topbar{position:sticky;top:0;z-index:30;border-bottom:2px solid var(--red2);
+  background:
+   repeating-linear-gradient(0deg,rgba(140,175,225,.38) 0 8px,transparent 8px 16px),
+   repeating-linear-gradient(90deg,rgba(140,175,225,.38) 0 8px,transparent 8px 16px),#fffdf8;
+  padding-top:env(safe-area-inset-top)}
+.tb-in{display:flex;align-items:center;gap:8px;padding:10px 12px;max-width:1000px;margin:auto}
+.brand{background:#fffdf8;border:1.5px solid var(--red);border-radius:4px;padding:3px 12px;
+  font:italic 500 19px var(--serif);color:var(--red);white-space:nowrap}
+.grow{flex:1}
+.sync{font-size:12px;background:#fffdf8cc;border-radius:99px;padding:2px 8px;white-space:nowrap}
+.sync[data-s=err]{color:#c0392b;font-weight:700}
+.ib{border:0;background:#fffdf8;border-radius:50%;width:38px;height:38px;font-size:19px;cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;box-shadow:0 1px 4px rgba(120,90,60,.2)}
+
+/* ── list ── */
+.searchrow{max-width:1000px;margin:14px auto 0;padding:0 14px}
+.searchrow input{width:100%;border:1.5px solid var(--red2);background:#fff;border-radius:99px;padding:11px 16px;
+  font:16px var(--body);outline:none;color:var(--ink)}
+.searchrow input:focus{border-color:var(--red)}
+.chips{max-width:1000px;margin:10px auto 0;padding:0 14px;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;border:1.5px solid var(--red2);background:#fff;border-radius:99px;padding:4px 14px;
+  font:700 17px var(--hand);color:var(--ink2);cursor:pointer}
+.chip.on{background:var(--red);border-color:var(--red);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:24px 16px;padding:22px 16px 130px;max-width:1000px;margin:auto}
+@media(min-width:640px){.grid{grid-template-columns:repeat(3,1fr)}}
+@media(min-width:900px){.grid{grid-template-columns:repeat(4,1fr)}}
+.card{position:relative;display:block;background:#fff;padding:8px 8px 10px;border-radius:3px;
+  box-shadow:0 1px 0 rgba(0,0,0,.04),0 8px 16px rgba(120,90,60,.13);transform:rotate(var(--rot,0deg));transition:transform .15s}
+.card:active{transform:rotate(0) scale(.97)}
+.card:nth-child(4n+1){--rot:-1.4deg}.card:nth-child(4n+2){--rot:1.1deg}
+.card:nth-child(4n+3){--rot:.8deg}.card:nth-child(4n+4){--rot:-.9deg}
+.card::before,.polaroid::before{content:"";position:absolute;top:-10px;left:50%;width:58px;height:19px;
+  transform:translateX(-50%) rotate(-3deg);background:rgba(247,232,169,.88);z-index:2;
+  clip-path:polygon(0 0,100% 0,96% 50%,100% 100%,0 100%,4% 50%)}
+.card:nth-child(4n+2)::before{background:rgba(201,218,242,.9)}
+.card:nth-child(4n+3)::before{background:rgba(248,211,217,.92)}
+.card:nth-child(4n+4)::before{background:rgba(213,232,210,.92)}
+.ph{position:relative;overflow:hidden}
+.ph img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .35s}
+.ph img.on{opacity:1}
+.thumb{aspect-ratio:1/1;display:flex;align-items:center;justify-content:center}
+.thumb .emo{font-size:46px;opacity:.9}
+.heart{position:absolute;right:6px;top:4px;color:var(--red);font-style:normal;font-size:20px;z-index:2;text-shadow:0 1px 3px #fff}
+.ctitle{font:700 19px/1.25 var(--hand);margin:8px 2px 2px;word-break:keep-all}
+.cmeta{display:flex;justify-content:space-between;align-items:center;font:500 11px var(--serif);color:var(--ink2);padding:0 2px}
+.pill{font:700 13px var(--hand);background:var(--butter);border-radius:99px;padding:0 8px;color:#7a6320}
+.pill.medium{background:var(--peach);color:#8a4a22}.pill.hard{background:var(--pink);color:#9a3a45}
+.skel{height:200px;border-radius:3px;background:linear-gradient(90deg,#f1e8d6,#fbf6ec,#f1e8d6);background-size:200% 100%;animation:sk 1.2s infinite}
+@keyframes sk{to{background-position:-200% 0}}
+.empty{text-align:center;padding:60px 24px;color:var(--ink2)}
+.empty .big{font-size:56px}
+.empty p{font:700 20px var(--hand);margin:8px 0 16px}
+.fab{position:fixed;right:18px;bottom:calc(20px + env(safe-area-inset-bottom));width:60px;height:60px;border-radius:50%;
+  background:var(--red);color:#fff;font-size:34px;line-height:58px;text-align:center;z-index:25;
+  box-shadow:0 6px 16px rgba(196,84,92,.45);border:3px solid #fff}
+
+/* ── notebook page ── */
+.wrap{max-width:560px;margin:0 auto;padding:6px 0 130px}
+.page{position:relative;background:var(--card);margin:16px 12px;padding:20px 16px 24px;border-radius:6px;
+  border:1px solid #ecdfc8;box-shadow:0 1px 0 #fff inset,0 10px 24px rgba(120,90,60,.12)}
+.page::after{content:"";position:absolute;left:0;right:0;top:0;height:6px;border-radius:6px 6px 0 0;
+  background:repeating-linear-gradient(90deg,var(--red2) 0 10px,transparent 10px 20px);opacity:.6}
+.rt{font:italic 700 34px/1 var(--serif);color:var(--red);margin:4px 0 2px}
+.rhead{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.lbl{font:500 12px var(--serif);letter-spacing:.05em;color:var(--red);margin:18px 0 6px}
+.lbl small{font:400 12px var(--body);color:var(--ink2);margin-left:4px;letter-spacing:0}
+.dboxes{display:flex;align-items:center;gap:4px;margin-top:3px}
+.dboxes b{font:700 16px var(--hand);min-width:30px;text-align:center;border:1.2px solid var(--red);border-radius:2px;padding:0 4px;background:#fff}
+.dboxes i{color:var(--red);font-style:normal}
+.heartbtn{border:0;background:transparent;font-size:30px;cursor:pointer;color:#d9c9bd;padding:0 4px;line-height:1}
+.heartbtn.on{color:var(--red)}
+.titlebox{border:1.5px solid var(--red);outline:1px solid var(--red2);outline-offset:3px;border-radius:3px;
+  padding:10px 12px;margin:14px 4px 0;font:700 24px/1.25 var(--hand);text-align:center;background:#fff;word-break:keep-all}
+.gridbox{border:1.5px solid var(--red);border-radius:3px;padding:10px 12px;
+  background:linear-gradient(var(--red3) 1px,transparent 1px) 0 0/14px 14px,linear-gradient(90deg,var(--red3) 1px,transparent 1px) 0 0/14px 14px,#fff}
+.ings{margin:0;padding:0;list-style:none;columns:2;column-gap:18px;font:18px/28px var(--hand)}
+.ings li{break-inside:avoid;padding-left:10px;position:relative}
+.ings li::before{content:"•";position:absolute;left:0;color:var(--red)}
+.steps{list-style:none;margin:0;padding:0;counter-reset:s;
+  background:repeating-linear-gradient(transparent 0 33px,var(--red2) 33px 34px)}
+.steps li{counter-increment:s;position:relative;padding-left:26px;font:18px/34px var(--hand)}
+.steps li::before{content:counter(s) ".";position:absolute;left:0;color:var(--red);font:500 13px var(--serif)}
+.metagrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:18px}
+.mbox{border:1.5px solid var(--red);border-radius:3px;padding:5px 8px 6px;background:#fff;min-height:62px}
+.mbox .k{font:500 10.5px/1.2 var(--serif);color:var(--red)}
+.mbox .v{font:700 19px/1.3 var(--hand);margin-top:2px}
+.diffbox{grid-column:1/-1;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.diffbox .k{width:100%}
+.ck{display:inline-flex;align-items:center;gap:6px;font:500 12px var(--serif);color:var(--ink2)}
+.ck small{font:700 15px var(--hand);color:var(--ink)}
+.ck i{width:14px;height:14px;border:1.5px solid var(--red);display:inline-block;position:relative;background:#fff}
+.ck.on i::after{content:"✓";position:absolute;left:1px;top:-6px;color:var(--red);font:700 16px var(--hand)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:22px;justify-content:center}
+.btn{font:700 18px var(--hand);border:1.5px solid var(--red);background:var(--red);color:#fff;padding:7px 20px;border-radius:99px;cursor:pointer;display:inline-block}
+.btn.ghost{background:#fff;color:var(--red)}
+.btn.danger{border-color:#b9a49a;color:#8a7468;background:#fff}
+.btn:active{transform:scale(.96)}
+
+/* memories */
+.mem-h{font:500 13px var(--serif);color:var(--red);letter-spacing:.04em;text-align:right}
+.fav-line{font:italic 500 15px var(--serif);color:var(--red);margin:12px 0 0;text-align:center}
+.fav-line u{font:700 22px var(--hand);font-style:normal;color:var(--ink);text-decoration:none;border-bottom:1.5px solid var(--red);padding:0 6px;margin:0 3px}
+.photos{display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;padding:22px 8px 10px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.photos::-webkit-scrollbar{display:none}
+.polaroid{position:relative;flex:0 0 80%;scroll-snap-align:center;background:#fff;padding:10px 10px 30px;
+  box-shadow:0 6px 16px rgba(120,90,60,.2);transform:rotate(-1.4deg)}
+.polaroid:nth-child(even){transform:rotate(1.2deg)}
+.polaroid .ph{aspect-ratio:4/3;background:var(--peach);display:flex;align-items:center;justify-content:center;font-size:54px}
+.polaroid .no{position:absolute;right:12px;bottom:6px;font:700 15px var(--hand);color:var(--ink2)}
+.polaroid.ph-empty{flex-basis:80%;margin:0 auto}
+.deco{position:relative}
+.stk{position:absolute;font-size:34px;z-index:3;pointer-events:none;filter:drop-shadow(0 2px 2px rgba(0,0,0,.15))}
+.s1{left:-2px;top:2px;transform:rotate(-14deg)}.s2{right:0;bottom:6px;transform:rotate(12deg);font-size:40px}.s3{right:14px;top:-4px;transform:rotate(30deg)}
+.sdot{position:absolute;left:6px;top:40px;width:38px;height:38px;border-radius:50%;background:var(--tomato);z-index:1;opacity:.92}
+.mgrid{display:grid;grid-template-columns:78px 1fr;margin-top:16px;border-top:1.5px solid var(--red)}
+.mgrid>div{border-bottom:1px solid var(--red2);padding:2px 4px;font:18px/30px var(--hand);min-height:34px}
+.mgrid .mh{font:500 11px var(--serif);color:var(--red);line-height:26px;min-height:0;padding-top:2px}
+.mgrid .md{color:var(--ink2);font-size:16px}
+.tipwrap{display:flex;gap:10px;margin-top:16px;align-items:flex-start}
+.tipbadge{flex:0 0 auto;width:34px;height:34px;border:1.5px solid var(--red);border-radius:50%;color:var(--red);
+  font:700 12px/31px var(--serif);text-align:center;margin-top:2px}
+.tiptext{flex:1;white-space:pre-wrap;font:18px/34px var(--hand);background:repeating-linear-gradient(transparent 0 33px,var(--red2) 33px 34px);min-height:68px}
+.soft{color:var(--ink2);font:17px/1.5 var(--hand);text-align:center;padding:8px 0}
+
+/* ── form ── */
+.fld{display:block;margin-top:16px}
+.fld>span{display:block;font:500 12px var(--serif);color:var(--red);letter-spacing:.05em}
+.fld>span small{font:400 12px var(--body);color:var(--ink2)}
+.in{width:100%;display:block;border:0;border-bottom:1.5px dashed var(--red2);border-radius:0;background:transparent;outline:none;
+  font:19px/1.4 var(--hand);color:var(--ink);padding:6px 2px;-webkit-appearance:none;appearance:none;min-height:38px}
+.in:focus{border-bottom-color:var(--red)}
+input[type=date].in{font-family:var(--hand);font-size:18px}
+.ta{width:100%;display:block;border:0;outline:0;resize:none;border-radius:0;color:var(--ink);padding:0 2px;
+  font:18px/34px var(--hand);min-height:102px;overflow:hidden;
+  background:repeating-linear-gradient(transparent 0 33px,var(--red2) 33px 34px);background-attachment:local}
+.ta.gridta{line-height:28px;min-height:112px;border:1.5px solid var(--red);border-radius:3px;padding:6px 10px;
+  background:linear-gradient(var(--red3) 1px,transparent 1px) 0 0/14px 14px,linear-gradient(90deg,var(--red3) 1px,transparent 1px) 0 0/14px 14px,#fff}
+.row2{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.dsel{display:flex;gap:8px;margin-top:6px}
+.dsel button{flex:1;border:1.5px solid var(--red2);background:#fff;border-radius:10px;padding:6px 0;font:700 18px var(--hand);cursor:pointer;color:var(--ink2)}
+.dsel button.on{border-color:var(--red);background:var(--red);color:#fff}
+.strip{display:flex;gap:10px;overflow-x:auto;padding:12px 4px 6px;scrollbar-width:none}
+.strip::-webkit-scrollbar{display:none}
+.pt{position:relative;flex:0 0 auto;width:92px;height:92px;background:#fff;padding:5px;box-shadow:0 3px 8px rgba(120,90,60,.2);transform:rotate(-2deg)}
+.pt:nth-child(even){transform:rotate(2deg)}
+.pt .ph{width:100%;height:100%;background:var(--peach)}
+.pt .x{position:absolute;right:-8px;top:-8px;width:26px;height:26px;border-radius:50%;border:0;background:var(--red);color:#fff;font-size:16px;line-height:26px;cursor:pointer;z-index:4}
+.pt .cv{position:absolute;left:5px;bottom:5px;background:var(--red);color:#fff;font:700 11px var(--hand);padding:0 6px;border-radius:0 6px 0 0;z-index:3}
+.addph{flex:0 0 auto;width:92px;height:92px;border:2px dashed var(--red2);border-radius:6px;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;color:var(--red);font:700 16px var(--hand);cursor:pointer;background:#fff8}
+.addph b{font-size:28px;line-height:1}
+.vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+.logrow{display:grid;grid-template-columns:1fr 30px;gap:0 6px;align-items:center;margin-top:12px;padding:6px 8px;background:#fff;border:1px dashed var(--red2);border-radius:6px}
+.logrow .in{font-size:17px}
+.logrow .x{grid-column:2;grid-row:1}
+.logrow .in[type=date]{grid-column:1;grid-row:1}
+.logrow .in[data-lk=text]{grid-column:1/-1;grid-row:2}
+.logrow .x{border:0;background:transparent;color:var(--red);font-size:22px;cursor:pointer}
+.link{border:0;background:transparent;color:var(--red);font:700 17px var(--hand);cursor:pointer;padding:6px 0}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:28;background:#fffdf8f2;border-top:2px solid var(--red2);
+  padding:10px 14px calc(10px + env(safe-area-inset-bottom));display:flex;gap:10px;justify-content:center}
+.bar .btn{flex:1;max-width:230px;text-align:center}
+.hint{color:var(--ink2);font-size:14px;margin:6px 0 0}
+.msg{font:700 17px var(--hand);color:#c0392b;text-align:center;min-height:22px;margin:10px 0 0}
+details.how{margin-top:18px;background:#fff;border:1.5px dashed var(--red2);border-radius:8px;padding:8px 12px;font-size:14px}
+details.how summary{cursor:pointer;font:700 17px var(--hand);color:var(--red)}
+details.how ol{padding-left:18px;margin:8px 0}
+
+/* overlays */
+.busy{position:fixed;left:0;top:0;right:0;bottom:0;z-index:100;background:rgba(251,246,236,.86);display:flex;align-items:center;justify-content:center}
+.busybox{text-align:center;font:700 20px var(--hand)}
+.spin{font-size:52px;animation:flip 1.1s infinite ease-in-out}
+@keyframes flip{0%,100%{transform:rotate(-14deg) translateY(0)}50%{transform:rotate(14deg) translateY(-10px)}}
+.toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:120;background:#4b403a;color:#fff;
+  font:700 17px var(--hand);padding:8px 18px;border-radius:99px;max-width:90vw;text-align:center;box-shadow:0 6px 16px rgba(0,0,0,.25)}
+.toast.err{background:#b8434b}
+.modal-bg{position:fixed;left:0;top:0;right:0;bottom:0;z-index:90;background:rgba(60,40,30,.4);display:flex;align-items:flex-end;justify-content:center}
+.modal{width:100%;max-width:560px;background:var(--card);border-radius:18px 18px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom))}
+.modal h3{font:700 24px var(--hand);margin:0 0 4px;color:var(--red)}
+.lightbox{position:fixed;left:0;top:0;right:0;bottom:0;z-index:110;background:rgba(0,0,0,.88);display:flex;align-items:center;justify-content:center;padding:10px}
+.lightbox img{max-width:100%;max-height:100%;border-radius:4px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="busy" class="busy" hidden><div class="busybox"><div class="spin">🍳</div><p id="busytxt"></p></div></div>
+<div id="toast" class="toast" hidden></div>
+
+<script>
+(() => {
+'use strict';
+
+/* ───────── helpers ───────── */
+const $ = (s, r = document) => r.querySelector(s);
+const app = $('#app');
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const hash = s => { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
+const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+const lines = t => String(t || '').split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+const fmtDate = d => d ? d.slice(2).replace(/-/g, '.') : '';
+const b64ToUtf8 = b => { const bin = atob(b.replace(/\s/g, '')); const u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return new TextDecoder().decode(u); };
+const utf8ToB64 = s => { const u = new TextEncoder().encode(s); let bin = ''; for (let i = 0; i < u.length; i += 0x8000) bin += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(bin); };
+const blobToB64 = b => new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(String(fr.result).split(',')[1]); fr.onerror = () => rej(fr.error); fr.readAsDataURL(b); });
+
+const EMO = ['🥪','🍳','🍝','🥗','🍰','🍜','🥞','🍲','🍕','🥐','🍙','🍪'];
+const PAS = ['#fbd9c4','#f7e8a9','#d5e8d2','#c9daf2','#f8d3d9','#e6dcf3'];
+const STK = [['🍅','🧀','🌿'],['🍋','🫐','🌸'],['🥑','🍞','🧈'],['🍓','🥛','🌼']];
+const DIFF = [['easy','Easy','쉬움'],['medium','Medium','보통'],['hard','Hard','어려움']];
+const dlabel = k => (DIFF.find(x => x[0] === k) || [])[2] || '';
+
+let toastT;
+function toast(m, err) { const t = $('#toast'); t.textContent = m; t.className = 'toast' + (err ? ' err' : ''); t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, err ? 5500 : 2200); }
+function busy(msg) { const b = $('#busy'); if (msg === false) { b.hidden = true; return; } $('#busytxt').textContent = msg || ''; b.hidden = false; }
+
+/* ───────── settings (연결 정보만 이 기기에 저장 — 레시피/사진은 전부 GitHub) ───────── */
+const CFG_KEY = 'recipebook.cfg.v1';
+let cfg = null;
+try { cfg = JSON.parse(localStorage.getItem(CFG_KEY)); } catch (e) { cfg = null; }
+function saveCfg(c) { cfg = c; try { localStorage.setItem(CFG_KEY, JSON.stringify(c)); } catch (e) { toast('이 브라우저는 설정을 저장하지 못해요 (사생활 보호 모드?)', true); } }
+
+/* ───────── GitHub API ───────── */
+const API = 'https://api.github.com';
+const enc = encodeURIComponent;
+const encPath = p => p.split('/').map(enc).join('/');
+const P = f => (cfg.dir ? cfg.dir.replace(/^\/+|\/+$/g, '') + '/' : '') + f;
+const refQ = () => cfg.branch ? '?ref=' + enc(cfg.branch) : '';
+function gh(p, opt = {}) {
+  const headers = Object.assign({ Accept: 'application/vnd.github+json', Authorization: 'Bearer ' + cfg.token }, opt.headers || {});
+  return fetch(API + '/repos/' + enc(cfg.owner) + '/' + enc(cfg.repo) + (p ? '/' + p : ''), Object.assign({ cache: 'no-store' }, opt, { headers }));
+}
+async function apiErr(r) {
+  let msg = ''; try { msg = (await r.json()).message || ''; } catch (e) {}
+  const map = {
+    401: '토큰이 올바르지 않거나 만료됐어요 🔑',
+    403: '권한이 없거나 요청 한도에 걸렸어요 (토큰의 Contents 권한을 확인해줘요)',
+    404: '저장소나 파일을 찾지 못했어요 (아이디/저장소 이름/토큰 권한 확인)',
+    409: '동시에 저장돼서 충돌이 났어요', 422: '저장 요청이 거절됐어요'
+  };
+  const e = new Error((map[r.status] || 'GitHub 오류 ' + r.status) + (msg ? ' — ' + msg : '')); e.status = r.status; return e;
+}
+async function readData() {
+  const path = encPath(P('recipes.json'));
+  const r = await gh('contents/' + path + refQ());
+  if (r.status === 404) {
+    const rr = await gh('');                       // 저장소 자체가 있는지 확인
+    if (!rr.ok) throw await apiErr(rr);
+    return { data: { version: 1, recipes: [] }, sha: null };
+  }
+  if (!r.ok) throw await apiErr(r);
+  const j = await r.json();
+  let text;
+  if (j.content && j.encoding === 'base64') text = b64ToUtf8(j.content);
+  else {
+    const rr = await gh('contents/' + path + refQ(), { headers: { Accept: 'application/vnd.github.raw+json' } });
+    if (!rr.ok) throw await apiErr(rr);
+    text = await rr.text();
+  }
+  let data; try { data = JSON.parse(text); } catch (e) { throw new Error('recipes.json 형식이 깨졌어요 😢'); }
+  if (!data || !Array.isArray(data.recipes)) data = { version: 1, recipes: [] };
+  return { data, sha: j.sha };
+}
+function putFile(path, b64, message, sha) {
+  const body = { message, content: b64 };
+  if (cfg.branch) body.branch = cfg.branch;
+  if (sha) body.sha = sha;
+  return gh('contents/' + encPath(path), { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+}
+async function delFile(path) {
+  const m = await gh('contents/' + encPath(path) + refQ());
+  if (m.status === 404) return;
+  if (!m.ok) throw await apiErr(m);
+  const j = await m.json();
+  const body = { message: 'delete photo', sha: j.sha };
+  if (cfg.branch) body.branch = cfg.branch;
+  const r = await gh('contents/' + encPath(path), { method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  if (!r.ok) throw await apiErr(r);
+}
+/* 항상 최신 recipes.json을 읽고 → 수정하고 → 저장 (충돌나면 재시도) */
+async function mutate(fn, message) {
+  setSync('saving');
+  let last;
+  try {
+    for (let i = 0; i < 4; i++) {
+      const { data, sha } = await readData();
+      const next = fn(data) || data;
+      const r = await putFile(P('recipes.json'), utf8ToB64(JSON.stringify(next, null, 1)), message, sha);
+      if (r.ok) { S.recipes = next.recipes; S.loaded = true; setSync('ok'); return next; }
+      last = await apiErr(r);
+      if (r.status === 409 || r.status === 422) { await sleep(600 * (i + 1)); continue; }
+      throw last;
+    }
+    throw last;
+  } catch (e) { setSync('err'); throw e; }
+}
+
+/* 사진: 필요할 때만 가져와서 blob URL로 보여줌 (비공개 저장소도 OK) */
+const photoCache = new Map(); let act = 0; const waitQ = [];
+function limited(fn) {
+  return new Promise((res, rej) => {
+    const run = () => { act++; fn().then(res, rej).then(() => { act--; const n = waitQ.shift(); if (n) n(); }); };
+    act < 4 ? run() : waitQ.push(run);
+  });
+}
+function getPhoto(path) {
+  if (!photoCache.has(path)) {
+    const p = limited(async () => {
+      const r = await gh('contents/' + encPath(path) + refQ(), { headers: { Accept: 'application/vnd.github.raw+json' } });
+      if (!r.ok) throw await apiErr(r);
+      return URL.createObjectURL(new Blob([await r.arrayBuffer()], { type: 'image/jpeg' }));
+    });
+    p.catch(() => photoCache.delete(path));
+    photoCache.set(path, p);
+  }
+  return photoCache.get(path);
+}
+function hydrate(root) {
+  root.querySelectorAll('img[data-p]').forEach(img => {
+    const path = img.dataset.p; img.removeAttribute('data-p');
+    getPhoto(path).then(u => { img.src = u; img.classList.add('on'); }).catch(() => {});
+  });
+}
+async function compress(file, maxSide = 1280, q = 0.82) {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error('사진을 열 수 없어요')); i.src = url; });
+    const k = Math.min(1, maxSide / Math.max(img.naturalWidth, img.naturalHeight));
+    const w = Math.round(img.naturalWidth * k), h = Math.round(img.naturalHeight * k);
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); x.drawImage(img, 0, 0, w, h);
+    return await new Promise((res, rej) => c.toBlob(b => b ? res(b) : rej(new Error('사진 변환 실패')), 'image/jpeg', q));
+  } finally { URL.revokeObjectURL(url); }
+}
+
+/* ───────── state ───────── */
+const S = { recipes: [], loaded: false, error: null, q: '', filter: 'all', sync: 'idle', at: 0, listY: 0 };
+const SYNC_TXT = { idle: '☁️', ok: '☁️ 동기화됨', loading: '⏳ 불러오는 중', saving: '⏳ 저장 중', err: '⚠️ 연결 오류' };
+function setSync(s) { S.sync = s; document.querySelectorAll('.sync').forEach(el => { el.dataset.s = s; el.textContent = SYNC_TXT[s]; }); }
+let curView = '', E = null;
+
+async function loadAll() {
+  if (!cfg || !cfg.token) return;
+  setSync('loading'); S.error = null;
+  try {
+    const { data } = await readData();
+    S.recipes = data.recipes; S.loaded = true; S.at = Date.now(); setSync('ok');
+  } catch (e) { S.error = e.message; setSync('err'); if (S.loaded) toast(e.message, true); }
+  if (curView === 'list' || curView === 'detail') render();
+}
+
+/* ───────── routing ───────── */
+const go = h => { if (location.hash === h) render(); else location.hash = h; };
+window.addEventListener('hashchange', () => { if (curView === 'list') S.listY = window.scrollY; render(true); });
+function render(nav) {
+  const [a, b] = location.hash.replace(/^#\/?/, '').split('/');
+  if (a !== 'edit' && a !== 'new') E = null;
+  if (!cfg || !cfg.token) { viewSettings(true); return; }
+  if (a === 'settings') viewSettings(false);
+  else if (a === 'new') viewEdit(null);
+  else if (a === 'edit') viewEdit(b);
+  else if (a === 'r') viewDetail(b);
+  else viewList(nav);
+  if (nav && curView !== 'list') window.scrollTo(0, 0);
+}
+
+/* ───────── shared UI ───────── */
+function topbar(o = {}) {
+  return `<header class="topbar"><div class="tb-in">
+    ${o.back ? '<a class="ib" href="#/" aria-label="목록">‹</a>' : ''}
+    <a class="brand" href="#/">Recipe Book</a><span class="grow"></span>
+    <span class="sync" data-s="${S.sync}">${SYNC_TXT[S.sync]}</span>
+    <button class="ib" id="btnRefresh" aria-label="새로고침">🔄</button>
+    <a class="ib" href="#/settings" aria-label="설정">⚙️</a></div></header>`;
+}
+function bindTop() { const b = $('#btnRefresh'); if (b) b.onclick = () => { loadAll(); toast('새로 불러오는 중…'); }; }
+function stateBlock() {
+  if (S.error) return `<div class="empty"><div class="big">😢</div><p>${esc(S.error)}</p><button class="btn" id="retry">다시 시도</button> <a class="btn ghost" href="#/settings">설정 확인</a></div>`;
+  return `<div class="grid">${'<div class="skel"></div>'.repeat(6)}</div>`;
+}
+function bindState() { const r = $('#retry'); if (r) r.onclick = () => { loadAll(); render(); }; }
+
+/* ───────── list ───────── */
+function matches(r) {
+  if (S.filter === 'fav' && !r.favorite) return false;
+  if (['easy', 'medium', 'hard'].includes(S.filter) && r.difficulty !== S.filter) return false;
+  const q = S.q.trim().toLowerCase();
+  if (!q) return true;
+  const hay = [r.title, r.ingredients, r.steps, r.memo, r.favoriteOf].concat((r.logs || []).map(l => l.text)).join(' ').toLowerCase();
+  return hay.includes(q);
+}
+function cardHtml(r) {
+  const h = hash(r.id), cover = r.photos && r.photos[0];
+  return `<a class="card" href="#/r/${esc(r.id)}">
+    <div class="thumb ph" style="background:${PAS[h % PAS.length]}"><span class="emo">${EMO[h % EMO.length]}</span>${cover ? `<img data-p="${esc(cover)}" alt="">` : ''}${r.favorite ? '<i class="heart">♥</i>' : ''}</div>
+    <div class="ctitle">${esc(r.title)}</div>
+    <div class="cmeta"><span>${esc(fmtDate(r.date))}</span>${r.difficulty ? `<span class="pill ${r.difficulty}">${dlabel(r.difficulty)}</span>` : ''}</div></a>`;
+}
+function fillGrid() {
+  const g = $('#grid'); if (!g) return;
+  const list = S.recipes.filter(matches).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+  if (!S.recipes.length) g.innerHTML = `<div class="empty" style="grid-column:1/-1"><div class="big">🥚</div><p>아직 레시피가 없어요<br>＋ 버튼으로 첫 레시피를 적어봐요</p></div>`;
+  else if (!list.length) g.innerHTML = `<div class="empty" style="grid-column:1/-1"><div class="big">🔍</div><p>찾는 레시피가 없어요</p></div>`;
+  else g.innerHTML = list.map(cardHtml).join('');
+  hydrate(g);
+}
+function viewList(nav) {
+  curView = 'list';
+  if (!S.loaded) { app.innerHTML = topbar() + stateBlock(); bindTop(); bindState(); return; }
+  const chips = [['all', '전체'], ['fav', '♥ 즐겨찾기'], ['easy', '쉬움'], ['medium', '보통'], ['hard', '어려움']];
+  app.innerHTML = topbar() +
+    `<div class="searchrow"><input id="q" type="search" placeholder="🔍 레시피 찾기 (이름·재료·메모)" value="${esc(S.q)}"></div>
+     <div class="chips">${chips.map(c => `<button class="chip ${S.filter === c[0] ? 'on' : ''}" data-f="${c[0]}">${c[1]}</button>`).join('')}</div>
+     <div class="grid" id="grid"></div>
+     <a class="fab" href="#/new" aria-label="새 레시피">＋</a>`;
+  bindTop(); fillGrid();
+  $('#q').addEventListener('input', e => { S.q = e.target.value; fillGrid(); });
+  app.querySelectorAll('.chip').forEach(b => b.onclick = () => {
+    S.filter = b.dataset.f; app.querySelectorAll('.chip').forEach(x => x.classList.toggle('on', x === b)); fillGrid();
+  });
+  if (nav) window.scrollTo(0, S.listY || 0);
+}
+
+/* ───────── detail ───────── */
+function dateBoxes(d) {
+  if (!d) return '';
+  const p = d.split('-'); if (p.length < 3) return '';
+  return `<div class="dboxes"><b>${esc(p[0].slice(2))}</b><i>/</i><b>${esc(p[1])}</b><i>/</i><b>${esc(p[2])}</b></div>`;
+}
+function viewDetail(id) {
+  curView = 'detail';
+  if (!S.loaded) { app.innerHTML = topbar({ back: 1 }) + stateBlock(); bindTop(); bindState(); return; }
+  const r = S.recipes.find(x => x.id === id);
+  if (!r) { app.innerHTML = topbar({ back: 1 }) + `<div class="empty"><div class="big">🥚</div><p>레시피를 찾을 수 없어요</p><a class="btn" href="#/">목록으로</a></div>`; bindTop(); return; }
+  const ings = lines(r.ingredients), steps = lines(r.steps).map(s => s.replace(/^\d+\s*[.)\-:]\s*/, ''));
+  const stk = STK[hash(r.id) % STK.length], photos = r.photos || [], logs = (r.logs || []).filter(l => l.text || l.date);
+  const polas = photos.length
+    ? photos.map((p, i) => `<div class="polaroid"><div class="ph"><img data-p="${esc(p)}" alt=""></div><span class="no">${i + 1}/${photos.length}</span></div>`).join('')
+    : `<div class="polaroid ph-empty"><div class="ph">${EMO[hash(r.id) % EMO.length]}</div></div>`;
+  app.innerHTML = topbar({ back: 1 }) + `<main class="wrap">
+  <section class="page">
+    <div class="rhead"><div><div class="rt">Recipe.</div><div class="lbl" style="margin:6px 0 0">Date first made</div>${dateBoxes(r.date)}</div>
+      <button class="heartbtn ${r.favorite ? 'on' : ''}" id="fav" aria-label="즐겨찾기">♥</button></div>
+    <div class="titlebox">${esc(r.title)}</div>
+    ${ings.length ? `<div class="lbl">Ingredients<small>재료</small></div><div class="gridbox"><ul class="ings">${ings.map(i => `<li>${esc(i)}</li>`).join('')}</ul></div>` : ''}
+    ${steps.length ? `<div class="lbl">Directions<small>만드는 법</small></div><ol class="steps">${steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol>` : ''}
+    <div class="metagrid">
+      <div class="mbox"><div class="k">Time to prepare<br>준비 시간</div><div class="v">${esc(r.prep) || '—'}</div></div>
+      <div class="mbox"><div class="k">Cooking time<br>조리 시간</div><div class="v">${esc(r.cook) || '—'}</div></div>
+      <div class="mbox"><div class="k">Serves<br>몇 인분</div><div class="v">${esc(r.serves) || '—'}</div></div>
+      <div class="mbox diffbox"><div class="k">Difficulty · 난이도</div>${DIFF.map(d => `<span class="ck ${r.difficulty === d[0] ? 'on' : ''}"><i></i>${d[1]} <small>${d[2]}</small></span>`).join('')}</div>
+    </div>
+  </section>
+  <section class="page">
+    <div class="mem-h">Cooking Memories</div>
+    ${r.favoriteOf ? `<div class="fav-line">This is <u>${esc(r.favoriteOf)}</u>'s favorite.</div>` : ''}
+    <div class="deco"><span class="sdot"></span><span class="stk s1">${stk[0]}</span><span class="stk s2">${stk[1]}</span><span class="stk s3">${stk[2]}</span>
+      <div class="photos">${polas}</div></div>
+    ${logs.length ? `<div class="mgrid"><div class="mh">Date</div><div class="mh">Occasion &amp; Notes</div>${logs.map(l => `<div class="md">${esc((l.date || '').slice(2).replace(/-/g, '/'))}</div><div>${esc(l.text)}</div>`).join('')}</div>` : ''}
+    ${r.memo ? `<div class="tipwrap"><div class="tipbadge">TIP</div><div class="tiptext">${esc(r.memo)}</div></div>` : ''}
+    ${!logs.length && !r.memo ? `<p class="soft">아직 추억이 없어요 — 아래 '또 만들었어요'로 기록을 쌓아봐요 ✨</p>` : ''}
+    <div class="actions">
+      <button class="btn" id="again">🍳 또 만들었어요</button>
+      <a class="btn ghost" href="#/edit/${esc(r.id)}">✏️ 수정</a>
+      <button class="btn danger" id="del">🗑 삭제</button>
+    </div>
+  </section></main>`;
+  bindTop(); hydrate(app);
+  $('#fav').onclick = () => toggleFav(r.id);
+  $('#again').onclick = () => logSheet(r.id);
+  $('#del').onclick = () => delRecipe(r);
+}
+async function toggleFav(id) {
+  const r = S.recipes.find(x => x.id === id); if (!r) return;
+  const v = !r.favorite; r.favorite = v; $('#fav').classList.toggle('on', v);
+  try { await mutate(d => { const x = d.recipes.find(y => y.id === id); if (x) { x.favorite = v; x.updatedAt = Date.now(); } return d; }, 'favorite: ' + r.title); }
+  catch (e) { r.favorite = !v; const f = $('#fav'); if (f) f.classList.toggle('on', !v); toast(e.message, true); }
+}
+function logSheet(id) {
+  const el = document.createElement('div'); el.className = 'modal-bg';
+  el.innerHTML = `<div class="modal"><h3>🍳 또 만들었어요!</h3>
+    <label class="fld"><span>Date <small>날짜</small></span><input class="in" type="date" id="lgd" value="${today()}"></label>
+    <label class="fld"><span>Notes <small>한 줄 메모</small></span><input class="in" id="lgt" maxlength="120" placeholder="누구랑, 어떤 날, 어땠는지…"></label>
+    <div class="actions"><button class="btn ghost" id="lgx">닫기</button><button class="btn" id="lgok">기록하기</button></div></div>`;
+  document.body.appendChild(el);
+  el.addEventListener('click', e => { if (e.target === el) el.remove(); });
+  $('#lgx', el).onclick = () => el.remove();
+  $('#lgok', el).onclick = async () => {
+    const date = $('#lgd', el).value || today(), text = $('#lgt', el).value.trim(); el.remove();
+    busy('기록하는 중… 📒');
+    try {
+      await mutate(d => { const x = d.recipes.find(y => y.id === id); if (x) { x.logs = (x.logs || []).concat([{ date, text }]); x.updatedAt = Date.now(); } return d; }, 'log: ' + id);
+      toast('기록했어요 ✨'); render();
+    } catch (e) { toast(e.message, true); } finally { busy(false); }
+  };
+}
+async function delRecipe(r) {
+  if (!confirm('"' + r.title + '" 레시피를 삭제할까요?\n사진도 같이 지워져요.')) return;
+  busy('삭제 중…');
+  try {
+    await mutate(d => { d.recipes = d.recipes.filter(x => x.id !== r.id); return d; }, 'delete: ' + r.title);
+    for (const p of r.photos || []) { try { await delFile(p); } catch (e) {} }
+    toast('삭제했어요'); go('#/');
+  } catch (e) { toast(e.message, true); } finally { busy(false); }
+}
+
+/* ───────── edit ───────── */
+function viewEdit(id) {
+  curView = 'edit';
+  if (id && !S.loaded) { app.innerHTML = topbar({ back: 1 }) + stateBlock(); bindTop(); bindState(); return; }
+  const ex = id ? S.recipes.find(x => x.id === id) : null;
+  if (id && !ex) { app.innerHTML = topbar({ back: 1 }) + `<div class="empty"><div class="big">🥚</div><p>레시피를 찾을 수 없어요</p><a class="btn" href="#/">목록으로</a></div>`; bindTop(); return; }
+  if (!E) {
+    const base = { title: '', date: today(), ingredients: '', steps: '', prep: '', cook: '', serves: '', difficulty: '', favoriteOf: '', memo: '', favorite: false, logs: [] };
+    const d = ex ? Object.assign(base, JSON.parse(JSON.stringify(ex))) : base;
+    E = { id: ex ? ex.id : uid(), isNew: !ex, draft: d, items: (d.photos || []).map(p => ({ path: p })), removed: [], dirty: false };
+  }
+  const d = E.draft;
+  app.innerHTML = topbar({ back: 1 }) + `<main class="wrap"><section class="page">
+    <div class="rt">${E.isNew ? 'New Recipe.' : 'Edit Recipe.'}</div>
+    <label class="fld"><span>Recipe <small>요리 이름 (필수)</small></span><input class="in" data-f="title" maxlength="60" placeholder="예) 훈제연어 아보카도 샌드위치" value="${esc(d.title)}"></label>
+    <div class="fld"><span>Photos <small>첫 번째 사진이 표지가 돼요</small></span><div class="strip" id="strip"></div>
+      <input class="vh" type="file" id="file" accept="image/*" multiple></div>
+    <label class="fld"><span>Ingredients <small>재료 (한 줄에 하나씩)</small></span><textarea class="ta gridta" data-f="ingredients" placeholder="훈제연어 170g&#10;식빵 4장&#10;아보카도 2개">${esc(d.ingredients)}</textarea></label>
+    <label class="fld"><span>Directions <small>만드는 법 (한 줄에 한 단계)</small></span><textarea class="ta" data-f="steps" placeholder="식빵에 올리브오일을 발라요&#10;파니니 메이커에 2~3분 구워요">${esc(d.steps)}</textarea></label>
+    <label class="fld"><span>Memo · TIP <small>꿀팁 / 한 줄 메모</small></span><textarea class="ta" data-f="memo" placeholder="소스는 따로 담아두면 눅눅하지 않아요!">${esc(d.memo)}</textarea></label>
+    <details style="margin-top:18px" ${d.prep || d.cook || d.serves || d.difficulty || d.favoriteOf ? 'open' : ''}><summary class="link">＋ 시간 · 인분 · 난이도 · 최애 더 적기</summary>
+      <div class="row2">
+        <label class="fld"><span>Prepare <small>준비</small></span><input class="in" data-f="prep" placeholder="10분" value="${esc(d.prep)}"></label>
+        <label class="fld"><span>Cooking <small>조리</small></span><input class="in" data-f="cook" placeholder="15분" value="${esc(d.cook)}"></label>
+        <label class="fld"><span>Serves <small>인분</small></span><input class="in" data-f="serves" placeholder="2인분" value="${esc(d.serves)}"></label>
+      </div>
+      <div class="fld"><span>Difficulty <small>난이도 (다시 누르면 해제)</small></span><div class="dsel" id="dsel">${DIFF.map(x => `<button type="button" data-d="${x[0]}" class="${d.difficulty === x[0] ? 'on' : ''}">${x[2]}</button>`).join('')}</div></div>
+      <label class="fld"><span>This is ___'s favorite <small>누구의 최애 요리?</small></span><input class="in" data-f="favoriteOf" maxlength="20" placeholder="예) 리아" value="${esc(d.favoriteOf)}"></label>
+      <label class="fld"><span>Date first made <small>처음 만든 날</small></span><input class="in" type="date" data-f="date" value="${esc(d.date)}"></label>
+    </details>
+    <div class="fld"><span>Cooking Memories <small>만들었던 날의 기록</small></span><div id="logs"></div>
+      <button type="button" class="link" id="addlog">＋ 기록 추가</button></div>
+    <div class="actions"><button type="button" class="btn ${d.favorite ? '' : 'ghost'}" id="favt">${d.favorite ? '♥ 즐겨찾기 중' : '♡ 즐겨찾기'}</button></div>
+  </section></main>
+  <div class="bar"><button class="btn ghost" id="cancel">취소</button><button class="btn" id="save">저장하기 💾</button></div>`;
+  bindTop(); renderStrip(); renderLogs();
+  const grow = el => { el.style.height = 'auto'; el.style.height = Math.max(el.scrollHeight, 0) + 'px'; };
+  app.querySelectorAll('[data-f]').forEach(el => {
+    el.addEventListener('input', () => { d[el.dataset.f] = el.value; E.dirty = true; if (el.tagName === 'TEXTAREA') grow(el); });
+    if (el.tagName === 'TEXTAREA') grow(el);
+  });
+  $('#dsel').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    d.difficulty = d.difficulty === b.dataset.d ? '' : b.dataset.d; E.dirty = true;
+    app.querySelectorAll('#dsel button').forEach(x => x.classList.toggle('on', x.dataset.d === d.difficulty));
+  });
+  $('#favt').onclick = e => { d.favorite = !d.favorite; E.dirty = true; e.target.className = 'btn ' + (d.favorite ? '' : 'ghost'); e.target.textContent = d.favorite ? '♥ 즐겨찾기 중' : '♡ 즐겨찾기'; };
+  $('#addlog').onclick = () => { d.logs.push({ date: today(), text: '' }); E.dirty = true; renderLogs(); };
+  $('#logs').addEventListener('input', e => { const i = e.target.dataset.li; if (i != null) { d.logs[i][e.target.dataset.lk] = e.target.value; E.dirty = true; } });
+  $('#logs').addEventListener('click', e => { const b = e.target.closest('[data-lrm]'); if (b) { d.logs.splice(+b.dataset.lrm, 1); E.dirty = true; renderLogs(); } });
+  $('#file').addEventListener('change', onFiles);
+  $('#strip').addEventListener('click', e => {
+    const b = e.target.closest('[data-rm]'); if (!b) return;
+    const it = E.items.splice(+b.dataset.rm, 1)[0];
+    if (it.path) E.removed.push(it.path); if (it.url) URL.revokeObjectURL(it.url);
+    E.dirty = true; renderStrip();
+  });
+  $('#cancel').onclick = () => { if (E.dirty && !confirm('작성 중인 내용이 사라져요. 나갈까요?')) return; const id2 = E.isNew ? null : E.id; E.items.forEach(i => i.url && URL.revokeObjectURL(i.url)); E = null; go(id2 ? '#/r/' + id2 : '#/'); };
+  $('#save').onclick = doSave;
+}
+function renderStrip() {
+  const s = $('#strip'); if (!s) return;
+  s.innerHTML = E.items.map((it, i) => `<div class="pt"><div class="ph">${it.url ? `<img class="on" src="${it.url}" alt="">` : `<img data-p="${esc(it.path)}" alt="">`}</div>${i === 0 ? '<span class="cv">표지</span>' : ''}<button type="button" class="x" data-rm="${i}" aria-label="사진 삭제">×</button></div>`).join('') +
+    `<label class="addph" for="file"><b>＋</b>사진</label>`;
+  hydrate(s);
+}
+function renderLogs() {
+  $('#logs').innerHTML = E.draft.logs.map((l, i) => `<div class="logrow"><input class="in" type="date" data-li="${i}" data-lk="date" value="${esc(l.date)}"><input class="in" data-li="${i}" data-lk="text" maxlength="120" placeholder="어떤 날? 어땠어?" value="${esc(l.text)}"><button type="button" class="x" data-lrm="${i}" aria-label="기록 삭제">×</button></div>`).join('');
+}
+async function onFiles(e) {
+  const files = Array.from(e.target.files || []); e.target.value = '';
+  if (!files.length) return;
+  busy('사진 준비 중… 📷');
+  try {
+    for (const f of files) {
+      if (E.items.length >= 12) { toast('사진은 최대 12장까지 올릴 수 있어요'); break; }
+      const blob = await compress(f);
+      E.items.push({ blob, url: URL.createObjectURL(blob) }); E.dirty = true;
+    }
+    renderStrip();
+  } catch (err) { toast(err.message, true); } finally { busy(false); }
+}
+async function doSave() {
+  const d = E.draft; d.title = (d.title || '').trim();
+  if (!d.title) { toast('요리 이름을 적어주세요 🥚', true); const t = $('[data-f=title]'); if (t) t.focus(); return; }
+  busy('저장 중이에요… 🍳');
+  try {
+    const total = E.items.filter(x => x.blob).length; let n = 0;
+    for (const it of E.items) {
+      if (!it.blob) continue;
+      busy('사진 올리는 중 (' + (++n) + '/' + total + ') 📷');
+      const path = P('photos/' + E.id + '-' + uid() + '.jpg');
+      const r = await putFile(path, await blobToB64(it.blob), 'photo: ' + d.title);
+      if (!r.ok) throw await apiErr(r);
+      URL.revokeObjectURL(it.url); delete it.blob; delete it.url; it.path = path;
+    }
+    busy('레시피 저장 중… 📒');
+    const rec = Object.assign({}, d, { id: E.id, photos: E.items.map(x => x.path), updatedAt: Date.now() });
+    rec.logs = (d.logs || []).filter(l => (l.text || '').trim()).map(l => ({ date: l.date, text: l.text.trim() }));
+    await mutate(data => {
+      const i = data.recipes.findIndex(r => r.id === rec.id);
+      if (i >= 0) { rec.createdAt = data.recipes[i].createdAt || Date.now(); data.recipes[i] = rec; }
+      else { rec.createdAt = Date.now(); data.recipes.unshift(rec); }
+      return data;
+    }, (E.isNew ? 'add: ' : 'update: ') + rec.title);
+    for (const p of E.removed) { try { await delFile(p); } catch (e) {} }
+    const id = E.id; E = null; toast('저장했어요 ✨'); go('#/r/' + id);
+  } catch (e) { toast(e.message, true); } finally { busy(false); }
+}
+
+/* ───────── settings ───────── */
+function viewSettings(first) {
+  curView = 'settings';
+  const c = cfg || { owner: '', repo: '', branch: 'main', dir: 'data', token: '' };
+  app.innerHTML = (first ? '' : topbar({ back: 1 })) + `<main class="wrap"><section class="page">
+    <div class="rt">${first ? 'Welcome!' : 'Settings'}</div>
+    <p class="hint">${first ? '레시피와 사진을 저장할 GitHub 저장소를 연결해요. 한 번만 하면 돼요 🔗' : 'GitHub 연결 정보를 바꿀 수 있어요.'}</p>
+    <label class="fld"><span>GitHub 아이디</span><input class="in" id="s_owner" autocapitalize="off" autocorrect="off" value="${esc(c.owner)}" placeholder="예) mzmzkgu"></label>
+    <label class="fld"><span>저장소 이름 <small>(데이터 저장용 · 비공개 추천)</small></span><input class="in" id="s_repo" autocapitalize="off" autocorrect="off" value="${esc(c.repo)}" placeholder="예) recipe-data"></label>
+    <div class="row2" style="grid-template-columns:1fr 1fr">
+      <label class="fld"><span>브랜치</span><input class="in" id="s_branch" autocapitalize="off" value="${esc(c.branch)}" placeholder="main"></label>
+      <label class="fld"><span>저장 폴더</span><input class="in" id="s_dir" autocapitalize="off" value="${esc(c.dir)}" placeholder="data"></label>
+    </div>
+    <label class="fld"><span>액세스 토큰 <small>(github_pat_…)</small></span><input class="in" id="s_token" type="password" autocomplete="off" autocapitalize="off" value="${esc(c.token)}" placeholder="붙여넣기"></label>
+    <details class="how"><summary>🔑 토큰은 어떻게 만들어요?</summary><ol>
+      <li>GitHub → Settings → Developer settings → Personal access tokens → <b>Fine-grained tokens</b> → Generate new token</li>
+      <li>Repository access: <b>Only select repositories</b> → 데이터 저장용 저장소만 선택</li>
+      <li>Permissions → Repository permissions → <b>Contents: Read and write</b></li>
+      <li>만들어진 토큰을 위 칸에 붙여넣기 (이 기기 브라우저에만 저장돼요)</li></ol></details>
+    <p class="msg" id="s_msg"></p>
+    <div class="actions"><button class="btn" id="s_save">연결 테스트 &amp; 저장</button>${cfg ? '<button class="btn danger" id="s_clear">이 기기 설정 지우기</button>' : ''}</div>
+  </section></main>`;
+  bindTop();
+  const v = id => $('#' + id).value;
+  $('#s_save').onclick = async () => {
+    const n = { owner: v('s_owner').trim(), repo: v('s_repo').trim(), branch: v('s_branch').trim(), dir: v('s_dir').trim().replace(/^\/+|\/+$/g, ''), token: v('s_token').trim() };
+    const msg = t => { $('#s_msg').textContent = t; };
+    if (!n.owner || !n.repo || !n.token) { msg('아이디 · 저장소 · 토큰은 꼭 필요해요'); return; }
+    busy('연결 확인 중… 🔗'); msg('');
+    try {
+      const r = await fetch(API + '/repos/' + enc(n.owner) + '/' + enc(n.repo), { cache: 'no-store', headers: { Accept: 'application/vnd.github+json', Authorization: 'Bearer ' + n.token } });
+      if (!r.ok) throw await apiErr(r);
+      const j = await r.json();
+      if (j.permissions && j.permissions.push === false) throw new Error('이 토큰은 읽기만 가능해요. Contents 권한을 Read and write로 바꿔주세요');
+      saveCfg(n); photoCache.clear(); S.loaded = false; S.recipes = []; S.error = null;
+      toast('연결됐어요 🎉'); go('#/'); loadAll();
+    } catch (e) { msg(e.message); } finally { busy(false); }
+  };
+  const cl = $('#s_clear');
+  if (cl) cl.onclick = () => {
+    if (!confirm('이 기기에 저장된 연결 정보를 지울까요?\n(GitHub의 레시피 데이터는 그대로 남아요)')) return;
+    try { localStorage.removeItem(CFG_KEY); } catch (e) {}
+    cfg = null; S.loaded = false; S.recipes = []; photoCache.clear(); render();
+  };
+}
+
+/* ───────── misc ───────── */
+document.addEventListener('click', e => {
+  const im = e.target.closest('.polaroid img.on'); if (!im) return;
+  const lb = document.createElement('div'); lb.className = 'lightbox'; lb.innerHTML = '<img alt="">'; lb.firstChild.src = im.src;
+  lb.onclick = () => lb.remove(); document.body.appendChild(lb);
+});
+document.addEventListener('visibilitychange', () => {   // 다른 가족이 수정했을 수 있으니 오래 켜둔 뒤 돌아오면 새로고침
+  if (!document.hidden && cfg && cfg.token && curView === 'list' && Date.now() - S.at > 120000) loadAll();
+});
+(function icon() {
+  try {
+    const c = document.createElement('canvas'); c.width = c.height = 180; const x = c.getContext('2d');
+    x.fillStyle = '#fbf6ec'; x.fillRect(0, 0, 180, 180); x.strokeStyle = '#c4545c'; x.lineWidth = 5; x.strokeRect(12, 12, 156, 156);
+    x.font = '96px serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('🍳', 90, 96);
+    const l = document.createElement('link'); l.rel = 'apple-touch-icon'; l.href = c.toDataURL('image/png'); document.head.appendChild(l);
+  } catch (e) {}
+})();
+
+/* ───────── start ───────── */
+render();
+if (cfg && cfg.token) loadAll();
+})();
+</script>
+</body>
+</html>
