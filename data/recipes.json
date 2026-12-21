@@ -9,8 +9,8 @@
    "prep": "",
    "cook": "",
    "serves": "",
-   "difficulty": "",
-   "favoriteOf": "",
+   "difficulty": "medium",
+   "favoriteOf": "강욱",
    "memo": "칼로리 폭탄임ㅋㅋ",
    "favorite": false,
    "logs": [],
@@ -18,7 +18,7 @@
    "photos": [
     "data/photos/mxxbxzshohyt-mxxc0anpus4f.jpg"
    ],
-   "updatedAt": 1797860982445,
+   "updatedAt": 1797861019506,
    "createdAt": 1797860984125
   }
  ]
