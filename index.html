@@ -81,7 +81,19 @@ button,input,textarea{font-family:var(--ui);color:inherit}
 .ph img.on{opacity:1}
 .thumb{aspect-ratio:1/1;display:flex;align-items:center;justify-content:center}
 .thumb .emo,.polaroid .ph .emo{font:700 58px/1 var(--ui);color:rgba(196,84,92,.5)}
-.heart{position:absolute;right:6px;top:4px;color:var(--red);font-style:normal;font-size:20px;z-index:2;text-shadow:0 1px 3px #fff}
+.hb{position:absolute;right:calc(14px*var(--r));top:calc(14px*var(--r));z-index:3;width:calc(34px*var(--r));height:calc(34px*var(--r));border-radius:50%;background:rgba(255,253,248,.92);
+  box-shadow:0 1px 4px rgba(120,90,60,.3);display:flex;align-items:center;justify-content:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.hb svg{width:58%;height:58%;fill:transparent;stroke:var(--red);stroke-width:2;stroke-linejoin:round;transition:fill .15s}
+.hb.on svg{fill:var(--red)}
+.hb:active{transform:scale(.9)}
+.tgrow{display:flex;align-items:center;gap:8px;border:1.5px solid var(--red);border-radius:6px;background:#fff;padding:6px 6px 6px 14px;margin-top:8px;font:700 calc(18px*var(--s)) var(--ui)}
+.tgrow span{flex:1;min-width:0;word-break:break-all}
+.tgrow button{flex:0 0 auto;width:calc(34px*var(--r));height:calc(34px*var(--r));border:1.5px solid var(--red2);background:#fff;border-radius:50%;color:var(--red);font:700 calc(17px*var(--s)) var(--ui);cursor:pointer;padding:0;line-height:1}
+.tgrow button:disabled{opacity:.3}
+.tgadd{display:flex;gap:8px;margin-top:12px}.tgadd .in{flex:1;min-width:0}
+.tagpick{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.tagpick button{border:1.5px solid var(--red2);background:#fff;border-radius:99px;padding:calc(2px*var(--r)) calc(12px*var(--r));font:700 calc(16px*var(--s)) var(--ui);color:var(--ink2);cursor:pointer}
+.tagpick button.on{background:var(--red);border-color:var(--red);color:#fff}
 .ctitle{font:700 calc(19px*var(--s))/1.25 var(--ui);margin:8px 2px 2px;word-break:keep-all}
 .cmeta{display:flex;justify-content:space-between;align-items:center;font:500 calc(13px*var(--s)) var(--ui);color:var(--ink2);padding:0 2px}
 .pill{font:700 calc(14px*var(--s)) var(--ui);background:var(--butter);border-radius:99px;padding:0 8px;color:#7a6320}
@@ -276,10 +288,10 @@ const FONTS = {
   gungseo: { name: '궁서체',     stack: "'Gungsuh','GungSeo','Nanum Myeongjo','Batang',serif", adj: 0.88 }
 };
 const UI_KEY = 'recipebook.ui.v1';
-let ui = { font: 'hand', size: 100 };
+let ui = { font: 'softround', size: 85 };   // 처음 쓰는 사람의 기본값
 try { const u = JSON.parse(localStorage.getItem(UI_KEY)); if (u && FONTS[u.font]) ui.font = u.font; if (u && u.size >= 70 && u.size <= 160) ui.size = u.size; } catch (e) {}
 function applyUI() {
-  const f = FONTS[ui.font] || FONTS.hand, st = document.documentElement.style;
+  const f = FONTS[ui.font] || FONTS.softround, st = document.documentElement.style;
   const w = window.innerWidth, r = w >= 1200 ? 1.3 : w >= 900 ? 1.2 : w >= 640 ? 1.1 : 1;   // 폰 / 큰 폰·접이식 / 태블릿
   document.documentElement.classList.toggle('nosyn', !!f.nosyn);
   st.setProperty('--ui', f.stack); st.setProperty('--r', r); st.setProperty('--s', (ui.size / 100 * f.adj * r).toFixed(3));
@@ -333,6 +345,7 @@ async function readData() {
   }
   let data; try { data = JSON.parse(text); } catch (e) { throw new Error('recipes.json 형식이 깨졌어요.'); }
   if (!data || !Array.isArray(data.recipes)) data = { version: 1, recipes: [] };
+  if (!Array.isArray(data.tags)) data.tags = [];
   return { data, sha: j.sha };
 }
 function putFile(path, b64, message, sha) {
@@ -357,7 +370,7 @@ async function mutate(fn, message) {          // 최신 recipes.json을 읽고 �
     const { data, sha } = await readData();
     const next = fn(data) || data;
     const r = await putFile(P('recipes.json'), utf8ToB64(JSON.stringify(next, null, 1)), message, sha);
-    if (r.ok) { S.recipes = next.recipes; S.loaded = true; return next; }
+    if (r.ok) { S.recipes = next.recipes; S.tags = next.tags || []; S.loaded = true; return next; }
     last = await apiErr(r);
     if (r.status === 409 || r.status === 422) { await sleep(600 * (i + 1)); continue; }
     throw last;
@@ -404,7 +417,7 @@ async function compress(file, maxSide = 1280, q = 0.82) {
 }
 
 /* ───────── state ───────── */
-const S = { recipes: [], loaded: false, error: null, q: '', filter: 'all', at: 0, listY: 0 };
+const S = { recipes: [], tags: [], loaded: false, error: null, q: '', filter: 'all', at: 0, listY: 0 };
 let curView = '', E = null, PENDING = null;
 
 async function loadAll() {
@@ -412,7 +425,7 @@ async function loadAll() {
   S.error = null; let ok = false;
   try {
     const { data } = await readData();
-    S.recipes = data.recipes; S.loaded = true; S.at = Date.now(); ok = true;
+    S.recipes = data.recipes; S.tags = data.tags || []; S.loaded = true; S.at = Date.now(); ok = true;
   } catch (e) { S.error = e.message; syncPopup(e.message); }
   if ((ok || !S.loaded) && (curView === 'list' || curView === 'detail')) render();
 }
@@ -450,17 +463,21 @@ function stateBlock() {
 function bindState() { const r = $('#retry'); if (r) r.onclick = () => { loadAll(); render(); }; }
 
 /* ───────── list ───────── */
+const favTokens = s => String(s || '').split(/[,，、·\/&+\s]+/).map(x => x.trim()).filter(Boolean);
 function matches(r) {
   if (S.filter === 'fav' && !r.favorite) return false;
+  if (S.filter.startsWith('tag:')) { const t = S.filter.slice(4).toLowerCase(); if (!favTokens(r.favoriteOf).some(x => x.toLowerCase() === t)) return false; }
   if (['easy', 'medium', 'hard'].includes(S.filter) && r.difficulty !== S.filter) return false;
   const q = S.q.trim().toLowerCase();
   if (!q) return true;
   return [r.title, r.ingredients, r.steps, r.memo, r.favoriteOf].concat((r.logs || []).map(l => l.text)).join(' ').toLowerCase().includes(q);
 }
+const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>';
 function cardHtml(r) {
   const h = hash(r.id), cover = r.photos && r.photos[0];
   return `<a class="card" href="#/r/${esc(r.id)}">
-    <div class="thumb ph" style="background:${PAS[h % PAS.length]}"><span class="emo">${esc(firstChar(r.title))}</span>${cover ? `<img data-p="${esc(cover)}" alt="">` : ''}${r.favorite ? '<i class="heart">♥</i>' : ''}</div>
+    <div class="thumb ph" style="background:${PAS[h % PAS.length]}"><span class="emo">${esc(firstChar(r.title))}</span>${cover ? `<img data-p="${esc(cover)}" alt="">` : ''}</div>
+    <span class="hb ${r.favorite ? 'on' : ''}" role="button" tabindex="0" data-id="${esc(r.id)}" aria-label="즐겨찾기">${HEART}</span>
     <div class="ctitle">${esc(r.title)}</div>
     <div class="cmeta"><span>${esc(fmtDate(r.date))}</span>${r.difficulty ? `<span class="pill ${r.difficulty}">${dlabel(r.difficulty)}</span>` : ''}</div></a>`;
 }
@@ -475,13 +492,18 @@ function fillGrid() {
 function viewList(nav) {
   curView = 'list';
   if (!S.loaded) { app.innerHTML = topbar() + stateBlock(); bindState(); return; }
-  const chips = [['all', '전체'], ['fav', '♥ 즐겨찾기'], ['easy', '쉬움'], ['medium', '보통'], ['hard', '어려움']];
+  if (S.filter.startsWith('tag:') && !(S.tags || []).includes(S.filter.slice(4))) S.filter = 'all';
+  const chips = [['all', '전체'], ['fav', '♥ 즐겨찾기']].concat((S.tags || []).map(t => ['tag:' + t, t]), [['easy', '쉬움'], ['medium', '보통'], ['hard', '어려움']]);
   app.innerHTML = topbar({ search: 1 }) +
-    `<div class="chips">${chips.map(c => `<button class="chip ${S.filter === c[0] ? 'on' : ''}" data-f="${c[0]}">${c[1]}</button>`).join('')}</div>
+    `<div class="chips">${chips.map(c => `<button class="chip ${S.filter === c[0] ? 'on' : ''}" data-f="${esc(c[0])}">${esc(c[1])}</button>`).join('')}</div>
      <div class="grid" id="grid"></div>
      <a class="fab" href="#/new" aria-label="새 레시피">＋</a>`;
   fillGrid();
   $('#q').addEventListener('input', e => { S.q = e.target.value; fillGrid(); });
+  const grid = $('#grid');
+  const heart = e => { const b = e.target.closest('.hb'); if (!b) return false; e.preventDefault(); e.stopPropagation(); listFav(b.dataset.id, b); return true; };
+  grid.addEventListener('click', heart);
+  grid.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') heart(e); });
   app.querySelectorAll('.chip').forEach(b => b.onclick = () => {
     S.filter = b.dataset.f; app.querySelectorAll('.chip').forEach(x => x.classList.toggle('on', x === b)); fillGrid();
   });
@@ -536,10 +558,17 @@ function viewDetail(id) {
   $('#again').onclick = () => logSheet(r.id);
   $('#del').onclick = () => delRecipe(r);
 }
+async function listFav(id, btn) {      // 목록의 하트 버튼: 바로 켜고 끄기
+  const r = S.recipes.find(x => x.id === id); if (!r) return;
+  const v = !r.favorite; r.favorite = v; btn.classList.toggle('on', v);
+  try { await mutate(d => { const x = d.recipes.find(y => y.id === id); if (x) x.favorite = v; return d; }, 'favorite: ' + r.title); }
+  catch (e) { r.favorite = !v; btn.classList.toggle('on', !v); syncPopup(e.message); return; }
+  if (S.filter === 'fav' && curView === 'list') setTimeout(fillGrid, 350);
+}
 async function toggleFav(id) {
   const r = S.recipes.find(x => x.id === id); if (!r) return;
   const v = !r.favorite; r.favorite = v; $('#fav').classList.toggle('on', v);
-  try { await mutate(d => { const x = d.recipes.find(y => y.id === id); if (x) { x.favorite = v; x.updatedAt = Date.now(); } return d; }, 'favorite: ' + r.title); }
+  try { await mutate(d => { const x = d.recipes.find(y => y.id === id); if (x) x.favorite = v; return d; }, 'favorite: ' + r.title); }
   catch (e) { r.favorite = !v; const f = $('#fav'); if (f) f.classList.toggle('on', !v); syncPopup(e.message); }
 }
 function logSheet(id) {
@@ -606,6 +635,7 @@ function viewEdit(id) {
     </div>
     <div class="fld"><span>Difficulty <small>난이도 (다시 누르면 해제)</small></span><div class="dsel" id="dsel">${DIFF.map(x => `<button type="button" data-d="${x[0]}" class="${d.difficulty === x[0] ? 'on' : ''}">${x[2]}</button>`).join('')}</div></div>
     <label class="fld"><span>This is ___'s favorite <small>누구의 최애 요리?</small></span><input class="in" data-f="favoriteOf" maxlength="20" placeholder="예) 아빠" value="${esc(d.favoriteOf)}"></label>
+    <div class="tagpick" id="tagpick"></div>
     <label class="fld"><span>Date first made <small>처음 만든 날</small></span><input class="in" type="date" data-f="date" value="${esc(d.date)}"></label>
     <div class="fld"><span>Cooking Memories <small>만들었던 날의 기록</small></span><div id="logs"></div>
       <button type="button" class="link" id="addlog">＋ 기록 추가</button></div>
@@ -618,6 +648,18 @@ function viewEdit(id) {
     el.addEventListener('input', () => { d[el.dataset.f] = el.value; E.dirty = true; if (el.tagName === 'TEXTAREA') grow(el); });
     if (UNIT[el.dataset.f]) el.addEventListener('blur', () => { const v = withUnit(el.dataset.f, el.value); if (v !== el.value) { el.value = v; d[el.dataset.f] = v; E.dirty = true; } });
     if (el.tagName === 'TEXTAREA') grow(el);
+  });
+  const pick = $('#tagpick'), foIn = $('[data-f=favoriteOf]');
+  const drawPick = () => {
+    const cur = favTokens(d.favoriteOf).map(x => x.toLowerCase());
+    pick.innerHTML = (S.tags || []).map(t => `<button type="button" class="${cur.includes(t.toLowerCase()) ? 'on' : ''}" data-t="${esc(t)}">${esc(t)}</button>`).join('');
+  };
+  drawPick(); foIn.addEventListener('input', drawPick);
+  pick.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    const t = b.dataset.t, toks = favTokens(d.favoriteOf), i = toks.findIndex(x => x.toLowerCase() === t.toLowerCase());
+    if (i >= 0) toks.splice(i, 1); else toks.push(t);
+    d.favoriteOf = toks.join(', '); foIn.value = d.favoriteOf; E.dirty = true; drawPick();
   });
   $('#dsel').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
@@ -713,6 +755,10 @@ function viewOptions() {
     <div class="lbl">Size<small>글자 크기</small></div>
     <div class="sizerow"><input type="range" id="size" min="80" max="140" step="5" value="${ui.size}"><b id="sizeval">${ui.size}%</b></div>
     <div class="sample">샘플 · 훈제연어 170g, 식빵 4장<br>Ingredients 1234</div>
+    <div class="lbl">Categories<small>분류 (누구의 최애 요리)</small></div>
+    <p class="hint">전체 · 즐겨찾기 · 난이도(쉬움/보통/어려움)는 고정이에요. 여기에 이름을 추가하면 목록 위에 그 사람의 버튼이 생기고, 레시피의 "This is ___'s favorite"에 적은 사람의 요리만 모아볼 수 있어요.</p>
+    <div id="tglist"></div>
+    <div class="tgadd"><input class="in" id="tgnew" maxlength="12" placeholder="예) 아빠"><button class="btn" id="tgbtn" type="button">추가</button></div>
     <div class="lbl">Family invite<small>가족용 초대 링크</small></div>
     <p class="hint">링크 하나로 가족 폰에 연결돼요. GitHub 가입도 토큰도 필요 없어요.<br>링크를 가진 사람은 레시피를 쓸 수 있으니 가족에게만 보내요.</p>
     <div class="actions" style="margin-top:14px"><button class="btn ghost" id="s_invite">초대 링크 만들기</button></div>
@@ -726,6 +772,36 @@ function viewOptions() {
     app.querySelectorAll('.fontopt').forEach(x => x.classList.toggle('on', x === b));
   });
   $('#size').addEventListener('input', e => { ui.size = +e.target.value; saveUI(); $('#sizeval').textContent = ui.size + '%'; });
+  const drawTags = () => {
+    const t = S.tags || [];
+    $('#tglist').innerHTML = t.length ? t.map((x, i) => `<div class="tgrow"><span>${esc(x)}</span>
+      <button type="button" data-a="up" data-i="${i}" ${i === 0 ? 'disabled' : ''} aria-label="위로">↑</button>
+      <button type="button" data-a="dn" data-i="${i}" ${i === t.length - 1 ? 'disabled' : ''} aria-label="아래로">↓</button>
+      <button type="button" data-a="rm" data-i="${i}" aria-label="삭제">×</button></div>`).join('') : '<p class="hint">아직 추가한 분류가 없어요</p>';
+  };
+  const saveTags = async next => {
+    const prev = S.tags || []; S.tags = next; drawTags();
+    try { await mutate(d => { d.tags = next; return d; }, 'categories'); }
+    catch (e) { S.tags = prev; drawTags(); syncPopup(e.message); }
+  };
+  drawTags();
+  $('#tglist').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b || b.disabled) return;
+    const t = (S.tags || []).slice(), i = +b.dataset.i;
+    if (b.dataset.a === 'rm') t.splice(i, 1);
+    else { const j = b.dataset.a === 'up' ? i - 1 : i + 1; [t[i], t[j]] = [t[j], t[i]]; }
+    saveTags(t);
+  });
+  const addTag = () => {
+    const inp = $('#tgnew'), v = inp.value.trim().replace(/[,，、·\/&+\s]+/g, ' ');
+    if (!v) return;
+    const t = (S.tags || []).slice();
+    if (t.some(x => x.toLowerCase() === v.toLowerCase())) { toast('이미 있는 분류예요', true); return; }
+    if (t.length >= 12) { toast('분류는 12개까지 만들 수 있어요', true); return; }
+    inp.value = ''; t.push(v); saveTags(t);
+  };
+  $('#tgbtn').onclick = addTag;
+  $('#tgnew').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); addTag(); } });
   $('#s_invite').onclick = () => {
     const url = inviteLink(), box = $('#s_inv'); box.hidden = false;
     box.innerHTML = `<div class="fld" style="margin-top:16px"><input class="in" id="inv_url" readonly value="${esc(url)}" onfocus="this.select()"></div>
