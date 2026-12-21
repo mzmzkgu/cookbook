@@ -12,7 +12,7 @@
    "difficulty": "easy",
    "favoriteOf": "강욱",
    "memo": "칼로리 폭탄임ㅋㅋ",
-   "favorite": false,
+   "favorite": true,
    "logs": [],
    "id": "mxxbxzshohyt",
    "photos": [
@@ -21,5 +21,6 @@
    "updatedAt": 1797862949775,
    "createdAt": 1797860984125
   }
- ]
+ ],
+ "tags": []
 }
