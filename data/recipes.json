@@ -2,6 +2,27 @@
  "version": 1,
  "recipes": [
   {
+   "title": "김 튀김",
+   "date": "2026-12-22",
+   "ingredients": "김 1통\n식용유 1리터\n부침가루 1팩",
+   "steps": "열심히 가루 넣고 비비고\n기름 잘 끓인 후 넣고 튀김",
+   "prep": "30분",
+   "cook": "15분",
+   "serves": "4인분",
+   "difficulty": "medium",
+   "style": "",
+   "favoriteOf": "강욱",
+   "memo": "아이들이 특히 좋아함",
+   "favorite": false,
+   "logs": [],
+   "id": "mxxezwkbwrgx",
+   "photos": [
+    "data/photos/mxxezwkbwrgx-mxxf2t4fstxb.jpg"
+   ],
+   "updatedAt": 1797866138600,
+   "createdAt": 1797866139114
+  },
+  {
    "title": "LA갈비",
    "date": "2026-12-21",
    "ingredients": "LA갈비 5KG\n설탕 3스푼\n올리고당 2스푼\n간장 10스푼",
