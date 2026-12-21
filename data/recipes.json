@@ -1,27 +1,6 @@
 {
  "version": 1,
- "recipes": [
-  {
-   "title": "프랜세지냐",
-   "date": "2026-12-21",
-   "ingredients": "토스트 2장\n설탕 5스푼\n꿀 3스푼",
-   "steps": "1. 순서대로 꿀을 바르고\n2. 굽고\n3. 서로 붙이기",
-   "prep": "10",
-   "cook": "15분",
-   "serves": "2",
-   "difficulty": "easy",
-   "favoriteOf": "강욱",
-   "memo": "칼로리 폭탄임ㅋㅋ",
-   "favorite": true,
-   "logs": [],
-   "id": "mxxbxzshohyt",
-   "photos": [
-    "data/photos/mxxbxzshohyt-mxxc0anpus4f.jpg"
-   ],
-   "updatedAt": 1797862949775,
-   "createdAt": 1797860984125
-  }
- ],
+ "recipes": [],
  "styles": [
   "한식",
   "일식",
