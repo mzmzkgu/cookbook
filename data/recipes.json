@@ -14,12 +14,17 @@
    "favoriteOf": "강욱",
    "memo": "생일 메뉴",
    "favorite": true,
-   "logs": [],
+   "logs": [
+    {
+     "date": "2026-12-22",
+     "text": "테스트"
+    }
+   ],
    "id": "mxxeidexkhai",
    "photos": [
     "data/photos/mxxeidexkhai-mxxel7saa566.jpg"
    ],
-   "updatedAt": 1797865317643,
+   "updatedAt": 1797865368523,
    "createdAt": 1797865318127
   }
  ],
